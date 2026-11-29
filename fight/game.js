@@ -900,7 +900,7 @@
         const k = Math.min(15, Math.floor(f.t / KICK3.T * 16)), o = opp(f), rr = (XATL['diana-x'].kick3Reach || [])[k] || [150, 40], H = BODY_H * f.ch.size;
         f.vx = (k >= 1 && k <= 3) || (k >= 9 && k <= 11) ? f.face * 300 : f.vx * 0.7;   // she steps in on the run-up and the leaping kicks
         if (KICK3.hits.includes(k) && f.k3 !== k) { f.k3 = k; const fw = rr[0] * f.ch.scale / 1.5 * 1.2 + 30, fin = k === 15;
-          if (o.state !== 'ko' && overlap({ x: f.face > 0 ? f.x - 20 : f.x - fw, y: f.y - H * 1.1, w: fw + 20, h: H * 1.1 }, hurtbox(o))) { damage(f, o, fin ? 12 : 6, fin ? 0.6 : 0.35, fin ? 460 : 90, o.x - f.face * 30); if (fin) G.shake = Math.max(G.shake, 0.3); } }
+          if (o.state !== 'ko' && overlap({ x: f.face > 0 ? f.x - 20 : f.x - fw, y: f.y - H * 1.1, w: fw + 20, h: H * 1.1 }, hurtbox(o))) { damage(f, o, fin ? 8 : 4, fin ? 0.6 : 0.35, fin ? 460 : 90, o.x - f.face * 30); if (fin) G.shake = Math.max(G.shake, 0.3); } }
         if (f.t >= KICK3.T) f.t = Math.max(f.t, m.start + m.act + m.rec);
       } else if (TS3[f.ch.id] && f.move === TS3[f.ch.id].mv) {   // third specials: the painted effect itself is the hitbox
         const c = TS3[f.ch.id], k = Math.min(c.N - 1, Math.floor(f.t / c.T * c.N)), rr = (XATL[c.set][c.a + 'Reach'] || [])[k] || [200, 60], sc = f.ch.scale / 1.5 * 1.3, H = BODY_H * f.ch.size, o = opp(f);
