@@ -126,6 +126,13 @@ function drawProjectile(ctx,shot,now){
 }
 function drawBeam(ctx,b,now){
  ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.face||1,1);
+ if(b.kind==='aeternus'){   // Wrath of the Engine: a jagged lightning beam from his eyes
+  const len=b.len*Math.min(1,b.t/.08),k=Math.max(.2,1-b.t/b.dur);ctx.globalCompositeOperation='lighter';ctx.shadowColor='#3d7bff';ctx.shadowBlur=28;
+  ctx.strokeStyle='rgba(143,230,255,'+(.55*k)+')';ctx.lineWidth=26*k;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len,0);ctx.stroke();
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=7*k;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len,0);ctx.stroke();
+  for(let j=0;j<4;j++){const seed=Math.floor(now*30)+j*17;ctx.strokeStyle=j%2?'#8fe6ff':'#d9f6ff';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(0,0);
+   for(let x=18;x<=len;x+=18){const r=Math.sin(seed*12.9898+x*.731)*43758.5453;ctx.lineTo(x,(r-Math.floor(r)-.5)*34*k);}ctx.stroke();}
+  ctx.restore();return;}
  const isSun=b.kind==='helios',len=b.len,k=Math.max(.15,1-b.t/b.dur);
  ctx.globalCompositeOperation='lighter';
  ctx.strokeStyle=isSun?'#fff9d6':b.col[1];ctx.shadowColor=b.col[0];ctx.shadowBlur=32;
