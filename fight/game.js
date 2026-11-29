@@ -632,7 +632,7 @@
   const BUF = { p1: {}, p2: {} }, BUFFERED = ['light', 'heavy', 'lkick', 'hkick', 'special', 'super', 'up'];   // a press made a moment early (during an attack) still comes out
   function humanInput(slot) {
     const K = KEYS[slot], now = performance.now(), h = (n) => K[n].some((c) => held.has(c)) || (slot === 'p1' && touchHeld.has(n)), raw = (n) => K[n].some((c) => pressed.has(c)) || (slot === 'p1' && touchPressed.has(n));
-    const p = (n) => { if (!BUFFERED.includes(n)) return raw(n); if (raw(n)) BUF[slot][n] = now; return now - (BUF[slot][n] || -1e9) < 160; };
+    const p = (n) => { if (!BUFFERED.includes(n)) return raw(n); if (raw(n)) BUF[slot][n] = now; return now - (BUF[slot][n] || -1e9) < (n === 'heavy' || n === 'hkick' ? 250 : 160); };
     return { hpP: raw('heavy'), hkP: raw('hkick'), lP: raw('left'), rP: raw('right'), left: h('left'), right: h('right'), up: p('up'), down: h('down'), light: p('light'), heavy: p('heavy'), lkick: p('lkick'), hkick: p('hkick'), hkH: h('hkick'), hpH: h('heavy'), special: p('special'), super: p('super'), breaker: p('breaker') };
   }
 
@@ -777,7 +777,7 @@
 
   function startMove(f, kind, isSuper) {
     if (!f.cpu) BUF[f.side ? 'p2' : 'p1'] = {};
-    const m = MOVES[kind]; f.ffT = -9; f.puQ = false; f.state = 'attack'; f.move = kind; f.t = 0; f.stompT = null; f.hit = false; f.superOn = !!isSuper; f.fired = false; f.catchT = null; f.pwEnd = null;
+    const m = MOVES[kind]; if (kind !== 'heavy' && kind !== 'hkick') f.hkN = 0; f.ffT = -9; f.puQ = false; f.state = 'attack'; f.move = kind; f.t = 0; f.stompT = null; f.hit = false; f.superOn = !!isSuper; f.fired = false; f.catchT = null; f.pwEnd = null;
     speak(f.ch, isSuper ? 'sup' : kind === 'special' ? 'sp' : (kind === 'heavy' || kind === 'hkick') ? 'atk' : Math.random() < 0.3 ? 'jab' : '');
     if (kind === 'special') {
       if (G && G.mode === 'play' && !G.cutin) {
@@ -870,12 +870,17 @@
     if (TS3[f.ch.id]) xImg(TS3[f.ch.id].set);
     if (KICK3[f.ch.id] && !f.cpu && (KICK3[f.ch.id].btn === 'heavy' ? inp.hpP : inp.hkP) && f.onGround) {   // HK, HK, HK: the third quick heavy kick launches her kick combo
       f.hkN = G.t - (f.hkT ?? -9) < 0.55 ? (f.hkN || 0) + 1 : 1; f.hkT = G.t;
-      if (f.hkN >= 3 && f.state !== 'hurt' && f.state !== 'ko' && xImg(k3set(f)).naturalWidth) { f.hkN = 0; BUF[f.side ? 'p2' : 'p1'][KICK3[f.ch.id].btn || 'hkick'] = -1e9; startMove(f, 'kick3'); f.k3 = -1; FX.whoosh(true); }
+      const own = KICK3[f.ch.id].btn === 'heavy' ? 'heavy' : 'hkick', free = f.state === 'idle' || f.state === 'walk' || (f.state === 'attack' && f.move === own);
+      const pending = G.t - (f.bbdT ?? -9) < 0.25 || (own === 'heavy' ? inp.hkH || inp.hkP : inp.hpH || inp.hpP) || (own === 'hkick' && G.t - (f.ffT ?? -9) < 0.35);   // a third special, power-up or second special wins
+      if (f.hkN >= 3 && free && !pending && xImg(k3set(f)).naturalWidth) { f.hkN = 0; BUF[f.side ? 'p2' : 'p1'][KICK3[f.ch.id].btn || 'hkick'] = -1e9; startMove(f, 'kick3'); f.k3 = -1; FX.whoosh(true); }
     }
     if (TS3[f.ch.id] && !f.cpu) {   // back, back, down + heavy punch: count real presses
       const bp = f.face > 0 ? inp.lP : inp.rP;
+      const bh = f.face > 0 ? inp.left : inp.right;
       if (bp) { if (G.t - (f.backTap ?? -9) < 0.3) f.bbT = G.t; f.backTap = G.t; }
-      if (inp.down && !f.dnHeld3 && G.t - (f.bbT ?? -9) < 0.35) { f.bbdT = G.t; f.bbT = -9; }
+      if (bh && f.bbT > 0 && G.t - f.bbT > 0.18 && !inp.down) f.bbT = -9;   // holding back to walk away or block isn't a tap
+      if (inp.down && !f.dnHeld3 && G.t - (f.bbT ?? -9) < 0.25) { f.bbdT = G.t; f.bbT = -9;
+        if (f.state === 'attack' && f.move === 'heavy' && f.t < 0.06 && f.onGround) { f.bbdT = -9; startMove(f, TS3[f.ch.id].mv); f.ts3Hit = false; f.ts3Self = false; SFX.power(); } }   // HP pressed a frame before down still counts
       f.dnHeld3 = inp.down;
     }
     if (f.ch.id === 'marcus' || f.ch.id === 'mars' || f.ch.id === 'colossus' || f.ch.id === 'medusa' || f.ch.id === 'chiron' || f.ch.id === 'helios' || f.ch.id === 'minotaur' || f.ch.id === 'vulcan' || f.ch.id === 'diana' || f.ch.id === 'cerberus' || f.ch.id === 'pegasus' || f.ch.id === 'neptune' || f.ch.id === 'hades') {   // Shield Charge / Shield Throw input: tap forward twice, then heavy kick
@@ -884,7 +889,7 @@
       if (fp) { if (G.t - (f.fwdTap ?? -9) < 0.3) f.ffT = G.t; f.fwdTap = G.t; }
       f.fwdHeld = fw;
     }
-    if (f.state === 'attack' && (f.move === 'heavy' || f.move === 'hkick') && f.onGround && inp.hkH && inp.hpH) { if (f.t < MOVES[f.move].start) startMove(f, 'powerup'); else f.puQ = true; }   // late second button: power up as soon as the swing ends   // HP and HK pressed a frame apart still count as together
+    if (f.state === 'attack' && (f.move === 'heavy' || f.move === 'hkick' || (f.move === 'kick3' && f.t < 0.1)) && f.onGround && inp.hkH && inp.hpH) { if (f.t < MOVES[f.move].start) startMove(f, 'powerup'); else f.puQ = true; }   // late second button: power up as soon as the swing ends   // HP and HK pressed a frame apart still count as together
     f.crouch = f.onGround && inp.down && (f.state === 'idle' || f.state === 'walk' || f.state === 'block');
     const canAct = f.state === 'idle' || f.state === 'walk' || (f.state === 'jump' && !f.airAttacked);
     if (f.state === 'ko') { /* fall */ }
@@ -987,7 +992,7 @@
     if (canAct && G.mode === 'play') {
       if (f.onGround) f.face = toward;
       if (inp.super && f.meter >= 100 && f.onGround) startMove(f, 'special', true);
-      else if (inp.heavy && !inp.hkick && TS3[f.ch.id] && f.onGround && G.t - (f.bbdT ?? -9) < 0.35) { f.bbdT = -9; startMove(f, TS3[f.ch.id].mv); f.ts3Hit = false; f.ts3Self = false; SFX.power(); }
+      else if (inp.heavy && !inp.hkick && TS3[f.ch.id] && f.onGround && G.t - (f.bbdT ?? -9) < 0.22) { f.bbdT = -9; startMove(f, TS3[f.ch.id].mv); f.ts3Hit = false; f.ts3Self = false; SFX.power(); }
       else if (f.onGround && ((inp.hkick && inp.heavy) || (inp.hkick && inp.hpH) || (inp.heavy && inp.hkH))) startMove(f, 'powerup');   // every fighter: hold heavy punch + heavy kick (either order)
       else if (inp.hkick && f.ch.id === 'marcus' && f.onGround && G.t - (f.ffT ?? -9) < 0.35) { f.ffT = -9; startMove(f, 'charge'); SFX.zap(); }
       else if (inp.heavy && !inp.hkick && f.ch.id === 'diana' && f.onGround && G.t - (f.qcfT ?? -9) < 0.25) { f.qcfT = -9; startMove(f, 'volley'); }
@@ -1178,7 +1183,7 @@
     if (f.ch.id === 'marcus' && f.onGround && f.state !== 'attack' && dist > 200 && dist < 560 && Math.random() < 0.01 * lvl) { f.ffT = G.t; inp.hkick = true; }   // the CPU Marcus uses his Shield Charge too
     if (f.state === 'attack' && f.move === 'powerup') inp.hkH = inp.hpH = dist > 280;   // every CPU powers up when it's safe
     else if (f.onGround && f.state !== 'attack' && dist > 480 && f.meter < 70 && Math.random() < 0.006 * lvl) { inp.hkick = inp.heavy = true; }
-    if (TS3[f.ch.id] && f.onGround && f.state !== 'attack' && dist > 90 && dist < 300 && Math.random() < 0.006 * lvl) { f.bbdT = G.t; inp.heavy = true; inp.hkick = false; }   // CPUs use their third special up close
+    if (TS3[f.ch.id] && f.onGround && (f.state === 'idle' || f.state === 'walk') && G.t - (f.cpuTs3 ?? -9) > 3 && !(f.ch.id === 'helios' && f.hp < f.maxHp * 0.4) && dist > 90 && dist < 300 && Math.random() < 0.006 * lvl) { f.cpuTs3 = G.t; f.bbdT = G.t; inp.heavy = true; inp.hkick = false; }   // CPUs use their third special up close
     if (f.ch.id === 'hades' && f.onGround && f.state !== 'attack' && dist > 260 && dist < 700 && Math.random() < 0.008 * lvl) { f.ffT = G.t; inp.hkick = true; inp.heavy = false; }   // the CPU Hades hurls his spear
     if (f.ch.id === 'neptune' && f.onGround && f.state !== 'attack' && dist > 220 && dist < 560 && Math.random() < 0.008 * lvl) { f.ffT = G.t; inp.hkick = true; inp.heavy = false; }   // the CPU Neptune lunges
     if (f.ch.id === 'pegasus' && f.onGround && f.state !== 'attack' && dist > 220 && dist < 560 && Math.random() < 0.008 * lvl) { f.ffT = G.t; inp.hkick = true; inp.heavy = false; }   // the CPU Pegasus breathes lightning
