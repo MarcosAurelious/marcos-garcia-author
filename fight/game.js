@@ -1007,12 +1007,12 @@
       else if (inp.heavy) { startMove(f, 'heavy'); if (!f.onGround) f.airAttacked = true; }
       else if (inp.light) { startMove(f, 'light'); if (!f.onGround) f.airAttacked = true; }
       else if (f.onGround) {
-        if (inp.up) { const d = inp.right ? 1 : inp.left ? -1 : 0; if (!f.cpu) BUF[f.side ? 'p2' : 'p1'].up = -1e9; f.vy = -1180; f.onGround = false; f.state = 'jump'; f.airAttacked = false; f.vx = d * Math.max(430, f.ch.speed * 1.75); f.jt = 0; f.flip = d ? (d === f.face ? 1 : -1) : 0; SFX.jump(); }   // high arc: a forward jump carries clean over the opponent
+        if (inp.up) { const d = inp.right ? 1 : inp.left ? -1 : 0; if (!f.cpu) BUF[f.side ? 'p2' : 'p1'].up = -1e9; const back = d && d !== f.face; f.vy = back ? -1060 : -1180; f.jT = -2 * f.vy / 2860; f.onGround = false; f.state = 'jump'; f.airAttacked = false; f.vx = d * Math.max(430, f.ch.speed * 1.75) * (back ? 1.45 : 1); f.jt = 0; f.flip = d ? (d === f.face ? 1 : -1) : 0; SFX.jump(); }   // back jumps are quicker and carry ~30% farther, to make space   // high arc: a forward jump carries clean over the opponent
         else if (f.crouch) { f.vx = 0; f.state = 'idle'; }
         else { const d = (inp.right ? 1 : 0) - (inp.left ? 1 : 0); f.vx = d * f.ch.speed * 1.42 * (f.holdBack ? 0.7 : 1) * (f.slowT > 0 ? 0.55 : 1) * (f.ch.id === 'pegasus' ? 1.12 : 1); f.state = d ? 'walk' : 'idle'; }
       }
     }
-    if (f.state === 'jump' && (f.jt || 0) < 0.06 && f.vx === 0 && !f.airAttacked) { const d = inp.right ? 1 : inp.left ? -1 : 0; if (d) { f.vx = d * Math.max(430, f.ch.speed * 1.75); f.flip = d === f.face ? 1 : -1; } }   // a direction pressed a frame or two after jump still steers it
+    if (f.state === 'jump' && (f.jt || 0) < 0.06 && f.vx === 0 && !f.airAttacked) { const d = inp.right ? 1 : inp.left ? -1 : 0; if (d) { const back = d !== f.face; f.vx = d * Math.max(430, f.ch.speed * 1.75) * (back ? 1.45 : 1); f.flip = back ? -1 : 1; if (back) { f.vy = -1060 + 2860 * f.jt; f.jT = 2 * 1060 / 2860; } } }   // a direction pressed a frame or two after jump still steers it
     if (f.state === 'jump') f.jt = (f.jt || 0) + dt; else f.flip = 0;   // an air attack cancels the flip
     // physics
     if (!f.onGround) { f.vy += 2860 * dt; f.y += f.vy * dt; if (f.y >= FLOOR) { f.y = FLOOR; f.vy = 0; f.onGround = true; if (f.state === 'jump') { f.state = 'idle'; f.landAt = G.t; } if (f.state === 'attack' && f.move !== 'special') { f.state = 'idle'; f.move = null; } if (f.state === 'ko') { G.shake = 0.3; spark(f.x, FLOOR, ['#c9b48c', '#8a6a4a'], 14); } } }
@@ -1383,7 +1383,7 @@
           if (f.state === 'attack' && f.move === 'serpent') { const t = f.t; return X('snakes', t < 0.2 ? Math.floor(t / 0.05) : t < 0.45 ? 4 + Math.floor((t - 0.2) / 0.0625) : t < 0.65 ? 8 + Math.floor((t - 0.45) / 0.05) : 12 + Math.min(3, Math.floor((t - 0.65) / 0.0625))); }
           if (f.state === 'attack' && f.move === 'powerup') { if (f.pwEnd == null) return X('power', f.t < 1.2 ? Math.floor(f.t / 0.1) : 12 + (Math.floor((f.t - 1.2) * 10) % 4));
             return X('power', [11, 7, 3, 0][Math.min(3, Math.floor((f.t - f.pwEnd) / 0.5 * 4))]); }
-          if (f.state === 'jump') { const p = (f.jt || 0) / 0.82;   // take off, rise, somersault over the top when jumping forward or back, come down
+          if (f.state === 'jump') { const p = (f.jt || 0) / (f.jT || 0.825);   // take off, rise, somersault over the top when jumping forward or back, come down
             return X('jump', p < 0.1 ? 2 : p < 0.25 ? 3 : p < 0.38 ? 4 : f.flip && p < 0.7 ? 5 + Math.min(3, Math.floor((p - 0.38) / 0.08)) : p < 0.7 ? 4 : p < 0.85 ? 9 : 10); }
           if (f.state === 'idle' && G.t - (f.landAt ?? -9) < 0.21) { const e = G.t - f.landAt; return X('jump', e < 0.07 ? 11 : e < 0.14 ? 12 : 13); }
         }
@@ -1393,7 +1393,7 @@
             return X('power', 10 + Math.min(5, Math.floor((f.t - f.pwEnd) / 0.5 * 6))); }
         }
         if (has('walk') && f.state === 'walk') { let i = Math.floor(((((f.strideTravel || 0) / 150) % 1) + 1) % 1 * 8); if (f.vx * f.face < 0) i = 7 - i; return X('walk', i); }
-        if (has('jump') && f.state === 'jump') { const p = (f.jt || 0) / 0.82; return X('jump', p < 0.06 ? 1 : p < 0.25 ? 2 : p < 0.45 ? 3 : p < 0.6 ? 4 : 5); }
+        if (has('jump') && f.state === 'jump') { const p = (f.jt || 0) / (f.jT || 0.825); return X('jump', p < 0.06 ? 1 : p < 0.25 ? 2 : p < 0.45 ? 3 : p < 0.6 ? 4 : 5); }
         if (has('jump') && f.state === 'idle' && G.t - (f.landAt ?? -9) < 0.2) return X('jump', G.t - f.landAt < 0.1 ? 6 : 7);
         if (XS === 'mars-x') {
           const x2 = xImg('mars-x2');   // Mars's painted punches, kicks and Crimson Cleave
@@ -1549,7 +1549,7 @@
     }
     const FL = (window.__ARENA_FLIPS || {})[f.ch.id], FLI = FL && (FLIPIMG[f.ch.id] || (FLIPIMG[f.ch.id] = img('flips/' + f.ch.id + '.webp')));
     if (f.state === 'jump' && f.flip && FL && FLI.complete && FLI.naturalWidth && !XFLIP[h.set]) {   // hand-drawn somersault frames, anchored on the body centre
-      const T = 2 * 1180 / 2860, frames = FL[f.flip > 0 ? 'front' : 'back'], n = frames.length, i = Math.min(n - 1, Math.floor(clamp((f.jt || 0) / T, 0, 0.999) * n));
+      const T = f.jT || 2 * 1180 / 2860, frames = FL[f.flip > 0 ? 'front' : 'back'], n = frames.length, i = Math.min(n - 1, Math.floor(clamp((f.jt || 0) / T, 0, 0.999) * n));
       const [sx, sy, w, h, ax, ay] = frames[i], cyy = fy - FL.dy * sc;
       ctx.translate(Math.round(visualX), Math.round(cyy)); if (f.face < 0) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(FLI, sx, sy, w, h, -ax * sc, -ay * sc, w * sc, h * sc); ctx.restore();
@@ -1557,7 +1557,7 @@
       drawFx(f); return;
     }
     if (f.state === 'jump' && f.flip && !XFLIP[h.set]) {   // front flip (toward where you face) or back flip: one full turn, tucked, with a short trail
-      const T = 2 * 1180 / 2860, p = clamp(((f.jt || 0) - 0.05) / (T - 0.17), 0, 1), e = p * p * (3 - 2 * p), ang = e * Math.PI * 2 * f.flip * f.face;
+      const T = f.jT || 2 * 1180 / 2860, p = clamp(((f.jt || 0) - 0.05) / (T - 0.17), 0, 1), e = p * p * (3 - 2 * p), ang = e * Math.PI * 2 * f.flip * f.face;
       const cy = fy - BODY_H * f.ch.size * 0.48, frm = next != null && mix >= 0.5 ? next : idx, tuck = 1 - 0.14 * Math.sin(Math.PI * e);
       if (!calm && p > 0 && p < 1) for (let g = 2; g >= 1; g--) { ctx.save(); ctx.globalAlpha = 0.16 * (3 - g); ctx.translate(visualX - f.vx * 0.022 * g, cy - f.vy * 0.022 * g); ctx.rotate(ang - 0.35 * g * f.flip * f.face); ctx.scale(tuck, tuck); ctx.translate(0, fy - cy); spr(ctx, h.set, h.a, frm, 0, 0, f.face, sc); ctx.restore(); }
       ctx.translate(visualX, cy); ctx.rotate(ang); ctx.scale(tuck, tuck); ctx.translate(0, fy - cy);
