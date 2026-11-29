@@ -486,11 +486,13 @@
     hades: { mv: 'ddash', set: 'hades-x', a: 'ddash', name: 'Dreadful Dash', T: 1.0, f: [4, 6], dmg: 16, push: 480, dash: 760 },
     medusa: { mv: 'sdash', set: 'medusa-x', a: 'sdash', name: 'Gorgon Rush', T: 1.3, f: [7, 11], dmg: 15, push: 460, dash: 650, poison: 3 },
     marcus: { mv: 'upper', set: 'marcus-x3', a: 'upper', name: 'Jupiter\'s Uppercut', T: 1.3, f: [4, 10], dmg: 16, push: 420, tall: 1.8 },
-    colossus: { mv: 'slam', set: 'colossus-x', a: 'slam', name: 'Thunder Quake', T: 1.6, f: [10, 12], dmg: 17, push: 480, both: true, lift: [4.5, 10, 150] },
-    mars: { mv: 'wolves', set: 'mars-x3', a: 'wolves', name: 'Wolves of Mars', T: 1.5, f: [4, 7], dmg: 16, push: 460 },
+    colossus: { mv: 'slam', set: 'colossus-x', a: 'slam', name: 'Thunder Quake', T: 1.6, f: [10, 12], dmg: 17, push: 480, both: true, lift: [4.5, 9, 120] },
+    mars: { mv: 'wolves', set: 'mars-x3', a: 'wolves', name: 'Wolves of Mars', T: 1.1, f: [4, 7], dmg: 16, push: 460 },
   };   // third specials: back, back, down + heavy punch
   XATL['marcus-x3'] = {"upper":[[1411,364,289,300,159,300],[284,1003,292,276,161,272],[1157,1003,294,261,165,254],[1453,1003,310,261,172,252],[279,708,291,292,149,263],[575,364,263,313,142,283],[0,364,276,342,151,313],[603,0,301,357,171,327],[310,0,291,360,150,348],[0,0,308,362,165,350],[906,0,304,357,165,346],[1212,0,303,355,165,344],[1517,0,295,344,154,337],[278,364,295,336,154,331],[857,708,287,287,163,285],[1702,364,289,299,160,299]],"kick3":[[840,364,276,300,147,306],[0,1003,282,276,156,281],[578,1003,277,264,143,271],[295,1281,268,259,143,264],[868,1281,300,250,147,252],[572,708,283,288,140,291],[857,1003,298,263,152,266],[1410,708,269,280,142,279],[0,708,277,293,147,297],[1118,364,291,300,154,304],[1681,708,319,278,159,281],[0,1281,293,260,138,264],[1170,1281,286,243,141,248],[1458,1281,311,229,148,233],[565,1281,301,254,129,259],[1146,708,262,282,123,282]],"upperReach":[[130,159],[132,161],[128,165],[138,172],[142,149],[121,142],[125,151],[130,171],[141,150],[143,165],[139,165],[138,165],[141,154],[140,154],[125,163],[129,160]],"kick3Reach":[[128,147],[127,156],[134,143],[124,143],[153,147],[143,140],[146,152],[127,142],[129,147],[137,154],[159,159],[156,138],[145,141],[163,148],[172,129],[139,123]]};
   XATL['mars-x3'] = {"kick3":[[0,666,417,302,247,302],[495,970,433,290,286,290],[930,970,548,290,333,290],[0,1266,757,290,353,290],[0,1558,717,286,331,286],[1400,1558,569,284,303,284],[0,1846,555,284,279,284],[719,1558,679,286,310,286],[1046,1846,719,279,334,279],[0,2132,612,279,297,279],[614,2132,578,278,290,278],[759,1266,605,288,316,288],[705,0,557,326,278,326],[1264,0,593,326,309,326],[0,338,584,326,295,326],[0,0,703,336,381,326]],"wolves":[[419,666,307,300,176,300],[1525,338,430,308,212,310],[586,338,421,310,203,311],[1009,338,514,309,245,311],[728,666,451,299,189,299],[1181,666,478,299,215,299],[0,970,493,294,215,294],[557,1846,487,281,199,281]],"wolvesReach":[[131,176],[218,212],[218,203],[269,245],[262,189],[262,215],[277,215],[288,199]],"kick3Reach":[[171,247],[147,286],[216,333],[403,353],[386,331],[266,303],[276,279],[369,310],[384,334],[316,297],[288,290],[290,316],[279,278],[284,309],[290,295],[322,381]]};
+  const END_SHIFT = { 'mars-x3/wolves': 44, 'diana-x/eagle': 38, 'neptune-x/viper': -19, 'colossus-x/slam': -18, 'minotaur-x/whirl': -18, 'pegasus-x/wspear': -18, 'hades-x/ddash': -17,
+    'neptune-x/breath': -51, 'neptune-x/lunge': -39, 'chiron-x/gallop': 48, 'mars-x3/kick3': 45, 'medusa-x/snakes': 22 };   // measured in QA
   const XIMG = {}; const xImg = (set) => XIMG[set] || (XIMG[set] = img(XSETS[set]));
   const XSET_OF = { marcus: 'marcus-x', mars: 'mars-x', colossus: 'colossus-x', medusa: 'medusa-x', chiron: 'chiron-x', helios: 'helios-x', minotaur: 'minotaur-x', vulcan: 'vulcan-x', diana: 'diana-x', cerberus: 'cerberus-x', pegasus: 'pegasus-x', neptune: 'neptune-x', hades: 'hades-x' };
   const ALL = Object.assign({}, ATLAS, EATLAS, XATLAS, MATLAS, FATLAS, AATLAS, GENERATED, MARS_ATTACK_ATLAS, HADES_ATLAS, XATL);
@@ -659,9 +661,9 @@
     charge: { start: 0.12, act: 0.40, rec: 0.30, reach: 0, dmg: 14, stun: 0.5, push: 420, meter: 9 },   // Marcus's Shield Charge: forward, forward + heavy kick
   };
   MOVES.kick3 = { start: 0.15, act: 1.0, rec: 0.35, reach: 0, dmg: 6, stun: 0.4, push: 120, meter: 4 };   // Diana's Huntress Kicks: HK, HK, HK
-  const KICK3 = { diana: { T: 1.5, hits: [3, 6, 8, 11, 15], step: [[1, 3], [9, 11]] }, medusa: { T: 1.45, hits: [5, 8, 10, 11, 12], step: [[2, 4]] }, colossus: { T: 1.6, hits: [3, 9, 10, 14, 15], step: [[2, 3], [13, 14]], btn: 'heavy' }, marcus: { T: 1.5, hits: [5, 9, 11, 12, 13], step: [[3, 5], [11, 12]], btn: 'heavy', set: 'marcus-x3' }, mars: { T: 1.6, hits: [3, 4, 7, 8, 15], step: [[2, 4], [6, 8]], btn: 'heavy', set: 'mars-x3' } };   // HK, HK, HK kick combos (and HP, HP, HP punch combos)
+  const KICK3 = { diana: { T: 1.5, hits: [3, 6, 8, 11, 15], step: [[1, 3], [9, 11]] }, medusa: { T: 1.45, hits: [5, 8, 10, 11, 12], step: [[2, 4]] }, colossus: { T: 1.5, hits: [3, 9, 10, 14, 15], step: [[2, 3], [13, 14]], btn: 'heavy' }, marcus: { T: 1.5, hits: [5, 9, 11, 12, 13], step: [[3, 5], [11, 12]], btn: 'heavy', set: 'marcus-x3' }, mars: { T: 1.5, hits: [3, 4, 7, 8, 15], step: [[2, 4], [6, 6]], btn: 'heavy', set: 'mars-x3' } };   // HK, HK, HK kick combos (and HP, HP, HP punch combos)
   const k3set = (f) => KICK3[f.ch.id].set || f.ch.id + '-x';
-  for (const id in TS3) { const c = TS3[id], N = c.N = XATL[c.set][c.a].length; MOVES[c.mv] = { start: c.f[0] / N * c.T, act: (c.f[1] - c.f[0] + 1) / N * c.T, rec: (N - 1 - c.f[1]) / N * c.T + 0.3, reach: 0, dmg: c.dmg, stun: 0.55, push: c.push, meter: 10 }; }
+  for (const id in TS3) { const c = TS3[id], N = c.N = XATL[c.set][c.a].length; MOVES[c.mv] = { start: c.f[0] / N * c.T, act: (c.f[1] - c.f[0] + 1) / N * c.T, rec: (N - 1 - c.f[1]) / N * c.T, reach: 0, dmg: c.dmg, stun: 0.55, push: c.push, meter: 10 }; }
   const CHAIN = { light: ['light', 'lkick', 'heavy', 'hkick', 'special'], lkick: ['heavy', 'hkick', 'special'], heavy: ['hkick', 'special'], hkick: ['special'] };   // cancels after a landed hit
   function makeFighter(ch, side) {
     return { ch, side, x: side === 0 ? 300 : 660, y: FLOOR, vx: 0, vy: 0, face: side === 0 ? 1 : -1, hp: ch.hp, maxHp: ch.hp, meter: 0, wins: 0,
@@ -1325,7 +1327,7 @@
         if (f.move === 'kick3' && f.state === 'attack' && KICK3[f.ch.id] && xImg(k3set(f)).naturalWidth) return { h: { set: k3set(f), a: 'kick3' }, idx: Math.min(15, Math.floor(f.t / KICK3[f.ch.id].T * 16)), mix: 0 };
         if (TS3[f.ch.id] && f.state === 'attack' && f.move === TS3[f.ch.id].mv && xImg(TS3[f.ch.id].set).naturalWidth) { const c = TS3[f.ch.id]; return { h: { set: c.set, a: c.a }, idx: Math.min(c.N - 1, Math.floor(f.t / c.T * c.N)), mix: 0 }; }
         if (XS === 'hades-x' && f.state === 'attack' && f.move === 'hspear') { const m = MOVES.hspear, t = f.t;   // Hellfire Spear
-          return X('spear', t < m.start ? Math.min(6, Math.floor(t / m.start * 7)) : t < m.start + 0.08 ? 7 : t < m.start + m.act + 0.1 ? 8 : [13, 14, 15][Math.min(2, Math.floor((t - m.start - m.act - 0.1) / (m.rec - 0.1) * 3))]); }
+          return X('spear', t < m.start ? Math.min(6, Math.floor(t / m.start * 7)) : t < m.start + 0.08 ? 7 : t < m.start + m.act + 0.06 ? 8 : 9 + Math.min(6, Math.floor((t - m.start - m.act - 0.06) / (m.rec - 0.06) * 7))); }
         if (XS === 'hades-x' && f.state === 'attack' && f.move === 'special') { const m = MOVES.special; return X('army', Math.min(15, Math.floor(f.t / (m.start + m.act + m.rec) * 16))); }   // Legion of the Dead
         if (XS === 'hades-x' && f.state === 'attack' && f.move === 'powerup') {   // Hades: soulfire rises, the screaming skulls gather, then fade
           if (f.pwEnd == null) return X('power', f.t < 0.4 ? Math.floor(f.t / 0.1) : 4 + (Math.floor((f.t - 0.4) * 7) % 2));
@@ -1336,7 +1338,7 @@
         if (XS === 'pegasus-x' && f.state === 'attack' && f.move === 'pbolt') { const m = MOVES.pbolt, t = f.t;   // Thunder Breath
           return X('bolt', t < m.start ? Math.min(3, Math.floor(t / m.start * 4)) : t < m.start + m.act ? 4 + Math.min(2, Math.floor((t - m.start) / m.act * 3)) : 7); }
         if (XS === 'pegasus-x' && f.state === 'attack' && f.move === 'special') { const m = MOVES.special, p = f.t / (m.start + m.act + m.rec), r = m.start / (m.start + m.act + m.rec);   // Tempest Gale
-          return X('gust', p < r ? Math.min(5, Math.floor(p / r * 6)) : 7); }
+          return X('gust', p < r ? Math.min(5, Math.floor(p / r * 6)) : 6 + Math.min(1, Math.floor((p - r) / (1 - r) * 2.5))); }
         if (XS === 'pegasus-x' && f.state === 'attack' && f.move === 'powerup') {   // Pegasus: lightning gathers, he rears up in a pillar of light
           if (f.pwEnd == null) return X('power', f.t < 0.6 ? Math.floor(f.t / 0.15) : [4, 5, 6, 5][Math.floor((f.t - 0.6) * 8) % 4]);
           return X('power', (f.t - f.pwEnd) < 0.3 ? 7 : 3); }
@@ -1486,7 +1488,7 @@
       // Use ascending/descending sprite keys where the character art contains them.
       phase = clamp(0.5 + f.vy / 2200, 0, 0.9999);
     } else {
-      phase = ((f.anim * (moving ? 1.36 : 0.68) * profile.cadence) % 1 + 1) % 1;
+      phase = f.state === 'walk' && moving ? ((((f.strideTravel || 0) * 1.36 / Math.max(120, f.ch.speed)) * profile.cadence) % 1 + 1) % 1 : ((f.anim * (moving ? 1.36 : 0.68) * profile.cadence) % 1 + 1) % 1;
     }
     const sample = (Math.floor(phase * phases) + 0.5) / phases;
     const pos = sample * (recovering || attacking || f.state === 'jump' ? list.length - 1 : list.length);
@@ -1534,6 +1536,10 @@
     const lift = L3 ? (() => { const fr = f.t / L3.T * L3.N, [a, b, hgt] = L3.lift; if (fr <= a || fr >= b) return 0; const u = (fr - a) / (b - a); return hgt * FS * Math.sin(Math.PI * Math.pow(u, 0.75)); })() : 0;
     const fy = f.y + 2 - strideBob - lift - (f.ch.hover && f.state !== 'ko' ? f.ch.hover + Math.sin(f.anim * 3) * 6 : 0);
     if (XSETS[h.set]) { lx = 0; rot = 0; sq = 1; }   // painted poses already carry their own motion
+    const endKey = h.set + '/' + h.a, wasPainted = f.lastKey && XSETS[f.lastKey.split('/')[0]];
+    if (wasPainted && endKey !== f.lastKey && END_SHIFT[f.lastKey] && f.state !== 'attack') f.settle = { dx: -END_SHIFT[f.lastKey] * f.face, t: 0 };   // slide from the move's last pose into idle instead of popping
+    f.lastKey = endKey;
+    if (f.settle) { f.settle.t += 1 / 60; if (f.settle.t >= 0.16 || f.state === 'attack') f.settle = null; else lx += f.settle.dx * (1 - f.settle.t / 0.16) ** 2; }
     let visualX = f.x + lx;
     if (h.set === 'hades16' && CAM) {
       const frame = frameOf(h.set,h.a,idx);
@@ -1553,8 +1559,8 @@
       drawFx(f); return;
     }
     const FL = (window.__ARENA_FLIPS || {})[f.ch.id], FLI = FL && (FLIPIMG[f.ch.id] || (FLIPIMG[f.ch.id] = img('flips/' + f.ch.id + '.webp')));
-    if (f.state === 'jump' && f.flip && FL && FLI.complete && FLI.naturalWidth && !XFLIP[h.set]) {   // hand-drawn somersault frames, anchored on the body centre
-      const T = f.jT || 2 * 1180 / 2860, frames = FL[f.flip > 0 ? 'front' : 'back'], n = frames.length, i = Math.min(n - 1, Math.floor(clamp((f.jt || 0) / T, 0, 0.999) * n));
+    if (f.state === 'jump' && f.flip && FL && FLI.complete && FLI.naturalWidth && !XFLIP[h.set] && (f.jt || 0) > 0.07 && (f.jt || 0) < (f.jT || 0.825) * 0.84) {   // hand-drawn somersault frames, anchored on the body centre
+      const T = f.jT || 2 * 1180 / 2860, frames = FL[f.flip > 0 ? 'front' : 'back'], n = frames.length, i = Math.min(n - 1, Math.floor(clamp(((f.jt || 0) - 0.07) / (T * 0.84 - 0.07), 0, 0.999) * n));
       const [sx, sy, w, h, ax, ay] = frames[i], cyy = fy - FL.dy * sc;
       ctx.translate(Math.round(visualX), Math.round(cyy)); if (f.face < 0) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(FLI, sx, sy, w, h, -ax * sc, -ay * sc, w * sc, h * sc); ctx.restore();
