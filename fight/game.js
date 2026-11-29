@@ -496,7 +496,7 @@
   }
   const BGN = ['bg-pantheon', 'bg-tesla', 'bg-planets', 'bg-orbs', 'bg-eternity', 'bg-underworld', 'bg-pluto', 'bg-sketch', 'bg-chamber', 'bg-lab', 'bg-battlefield', 'bg-colosseum', 'bg-hades', 'bg-gate', 'bg-sea', 'bg-gorgon', 'bg-labyrinth', 'bg-forge', 'bg-chiron', 'bg-diana'];
   const LOCAL_BG = ['bg-battlefield', 'bg-colosseum', 'bg-hades', 'bg-gate', 'bg-sea', 'bg-gorgon', 'bg-labyrinth', 'bg-forge', 'bg-chiron', 'bg-diana'];   // stages painted for the Arena live in fight/, the rest are shared with the Quest
-  const BGS = new Proxy([], { get: (t, k) => (typeof k === 'string' && /^\d+$/.test(k) && BGN[k] ? (t[k] || (t[k] = img((LOCAL_BG.includes(BGN[k]) ? '' : Q) + BGN[k] + '.webp?v=2'))) : t[k]) });   // each backdrop downloads only when its stage comes up (they're full resolution now)
+  const BGS = new Proxy([], { get: (t, k) => (typeof k === 'string' && /^\d+$/.test(k) && BGN[k] ? (t[k] || (t[k] = img((LOCAL_BG.includes(BGN[k]) ? '' : Q) + BGN[k] + '.webp?v=3'))) : t[k]) });   // each backdrop downloads only when its stage comes up (they're full resolution now)
 
   /* ================= the roster =================
      each fighter: frames for idle/walk/jump/light/heavy/special/hurt/ko, size, speed, and a special move */
@@ -1222,14 +1222,15 @@
   function drawBg() {
     const im = G.bg, R = CAM ? { x: CAM.x0, y: CAM.top, w: CAM.w, h: CAM.h } : { x: 0, y: 0, w: VW, h: VH }; ctx.fillStyle = '#120c08'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.imageSmoothingQuality = 'high';
     if (im.complete && im.naturalWidth && CAM) {   // upright phone: the whole backdrop scaled to the view's height, drifting gently with the fight
-      const c = bakedBg(im), bw = c.width / c.meta.K, k = Math.max(R.h / VH, R.w / bw), dw = bw * k, dh = VH * k, mid = (G.p[0].x + G.p[1].x) / 2 - (R.x + R.w / 2), room = Math.max(0, (dw - R.w) / 2);
-      const dx = R.x + R.w / 2 - dw / 2 - clamp(mid / Math.max(100, R.w / 2 - 50), -1, 1) * room * 0.35, dy = R.y + (R.h - dh) * 0.7;
+      // drawn in world space and sized to the whole stage, so the painted floor stays under the fighters as the camera pans and zooms
+      const c = bakedBg(im), bw = c.width / c.meta.K, k = Math.max(BASE.h / VH, BASE.w / bw) * 1.06, dw = bw * k, dh = VH * k, mid = BASE.minX + BASE.w / 2, room = Math.max(0, (dw - BASE.w) / 2);
+      const dx = mid - dw / 2 - clamp((CX - mid) * 0.15, -room * 0.45, room * 0.45), dy = VH - BASE.h + (BASE.h - dh) * 0.7;
       ctx.drawImage(c, dx, dy, dw, dh); bgLife(c, dx, dy, dw, dh); }
     else if (im.complete && im.naturalWidth) { const c = bakedBg(im), par = (G.p[0].x + G.p[1].x) / 2 - VW / 2, bw = c.width / c.meta.K;
       if (bw > VW * 1.5) { const extra = bw - VW; G.pan = (G.pan ?? 0) + (clamp(par / 330, -1, 1) * extra / 2 - (G.pan ?? 0)) * 0.06; ctx.drawImage(c, -extra / 2 - G.pan, 0, bw, VH); bgLife(c, -extra / 2 - G.pan, 0, bw, VH); }   // panoramic stage: the camera drifts toward the action
       else { ctx.drawImage(c, -VW * 0.04 - par * 0.04, 0, VW * 1.08, VH); bgLife(c, -VW * 0.04 - par * 0.04, 0, VW * 1.08, VH); } }
-    const g = ctx.createLinearGradient(0, R.y, 0, VH); g.addColorStop(0, 'rgba(10,6,4,0.35)'); g.addColorStop(0.7, 'rgba(10,6,4,0.15)'); g.addColorStop(1, 'rgba(10,6,4,0.75)'); ctx.fillStyle = g; ctx.fillRect(R.x, R.y, R.w, R.h);
-    ctx.fillStyle = 'rgba(20,12,6,0.55)'; ctx.fillRect(R.x, FLOOR, R.w, VH - FLOOR);
+    const g = ctx.createLinearGradient(0, R.y, 0, VH); g.addColorStop(0, 'rgba(10,6,4,0.35)'); g.addColorStop(0.7, 'rgba(10,6,4,0.15)'); g.addColorStop(1, 'rgba(10,6,4,0.5)'); ctx.fillStyle = g; ctx.fillRect(R.x, R.y, R.w, R.h);
+    ctx.fillStyle = 'rgba(20,12,6,0.35)'; ctx.fillRect(R.x, FLOOR, R.w, VH - FLOOR);
   }
   // Every fighter keeps its own atlas, center/foot anchors, and attack poses.
   // These profiles create additional displayed motion samples (not new painted art).
@@ -1656,6 +1657,7 @@
   function render() {
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     if (!G) { ctx.fillStyle = '#120c08'; ctx.fillRect(0, 0, SW, SH); return; }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#120c08'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore();   // clear first so screen shake never leaves stale edge strips
     ctx.save(); if (G.shake > 0 && !calm) ctx.translate(rand(-8, 8) * G.shake * 2, rand(-8, 8) * G.shake * 2);
     {   // fighting-game camera: zooms in when the fighters close in, pulls back as they separate, always keeps both in view
       const [p, q] = G.p, mid = (p.x + q.x) / 2, want = clamp(BASE.w / (Math.abs(p.x - q.x) + (PORTRAIT ? 300 : 360)), 1, PORTRAIT ? 1.3 : 1.15);   // gentler zoom so the fighters stay compact and sharp
