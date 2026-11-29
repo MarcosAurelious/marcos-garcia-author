@@ -486,7 +486,7 @@
     hades: { mv: 'ddash', set: 'hades-x', a: 'ddash', name: 'Dreadful Dash', T: 1.0, f: [4, 6], dmg: 16, push: 480, dash: 760 },
     medusa: { mv: 'sdash', set: 'medusa-x', a: 'sdash', name: 'Gorgon Rush', T: 1.3, f: [7, 11], dmg: 15, push: 460, dash: 650, poison: 3 },
     marcus: { mv: 'upper', set: 'marcus-x3', a: 'upper', name: 'Jupiter\'s Uppercut', T: 1.3, f: [4, 10], dmg: 16, push: 420, tall: 1.8 },
-    colossus: { mv: 'slam', set: 'colossus-x', a: 'slam', name: 'Thunder Quake', T: 1.4, f: [10, 12], dmg: 17, push: 480, both: true },
+    colossus: { mv: 'slam', set: 'colossus-x', a: 'slam', name: 'Thunder Quake', T: 1.6, f: [10, 12], dmg: 17, push: 480, both: true, lift: [4.5, 10, 150] },
   };   // third specials: back, back, down + heavy punch
   XATL['marcus-x3'] = {"upper":[[840,364,289,300,159,300],[0,708,292,276,161,272],[294,708,294,261,165,254],[590,708,310,261,172,252],[1422,364,291,292,149,263],[575,364,263,313,142,283],[0,364,276,342,151,313],[603,0,301,357,171,327],[310,0,291,360,150,348],[0,0,308,362,165,350],[906,0,304,357,165,346],[1212,0,303,355,165,344],[1517,0,295,344,154,337],[278,364,295,336,154,331],[1715,364,287,287,163,285],[1131,364,289,299,160,299]],"upperReach":[[130,159],[132,161],[128,165],[138,172],[142,149],[121,142],[125,151],[130,171],[141,150],[143,165],[139,165],[138,165],[141,154],[140,154],[125,163],[129,160]]};
   const XIMG = {}; const xImg = (set) => XIMG[set] || (XIMG[set] = img(XSETS[set]));
@@ -1520,7 +1520,9 @@
     const status = f.petrified > 0 ? 'grayscale(1) brightness(.83) contrast(1.3)' : f.poison > 0 ? 'hue-rotate(250deg) saturate(1.6)' : f.burn > 0 ? 'sepia(0.5) saturate(2.2) hue-rotate(-20deg) brightness(1.1)' : f.slowT > 0 ? 'saturate(0.4) brightness(0.9)' : '';
     if (status && (f.petrified > 0 || !(f.flash > 0))) ctx.filter = status;
     const strideBob = 0; // no second bounce: feet stay aligned to FLOOR
-    const fy = f.y + 2 - strideBob - (f.ch.hover && f.state !== 'ko' ? f.ch.hover + Math.sin(f.anim * 3) * 6 : 0);
+    const L3 = TS3[f.ch.id] && TS3[f.ch.id].lift && f.state === 'attack' && f.move === TS3[f.ch.id].mv ? TS3[f.ch.id] : null;   // leaping third specials: arc him up off the floor
+    const lift = L3 ? (() => { const fr = f.t / L3.T * L3.N, [a, b, hgt] = L3.lift; if (fr <= a || fr >= b) return 0; const u = (fr - a) / (b - a); return hgt * FS * Math.sin(Math.PI * Math.pow(u, 0.75)); })() : 0;
+    const fy = f.y + 2 - strideBob - lift - (f.ch.hover && f.state !== 'ko' ? f.ch.hover + Math.sin(f.anim * 3) * 6 : 0);
     if (XSETS[h.set]) { lx = 0; rot = 0; sq = 1; }   // painted poses already carry their own motion
     let visualX = f.x + lx;
     if (h.set === 'hades16' && CAM) {
