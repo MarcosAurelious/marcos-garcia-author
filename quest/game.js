@@ -1702,6 +1702,17 @@
     lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, x, y + i * lh));
   }
 
+  // what is glowing right now, for the movie lighting (look.js)
+  const QUEST_LOOKS = new Set(['The Sundial at Dawn', 'The Storm over the Seven Hills', 'The Gates of the Underworld', 'The Kingdom of Pluto', 'The Galvanic Forge']);
+  function questLights() {
+    const out = [], add = (x, y, r, a, c) => { const X = (x - L.cam) * ZOOM; if (X > -r && X < VW + r) out.push({ x: X, y: (y - (L.camY || 0)) * ZOOM, r: r * ZOOM, a, c }); };
+    if (!P.dead) add(P.x + P.w / 2, P.y + 4, 120, 0.22, '#ffcf7a');   // a little lantern light around Marcus
+    L.fields.forEach((f) => { if (fieldOn(f)) add(f.x * T + 16, (f.y0 + f.y1 + 1) / 2 * T, 130, 0.7, '#8fd8ff'); });
+    L.shots.forEach((o) => add(o.x, o.y, 90, 0.6, (o.boom && o.boom[0]) || '#ffb45a'));
+    L.pspears.forEach((o) => add(o.x, o.y, 80, 0.45, '#8fe6d2'));
+    for (let i = L.parts.length - 1, k = 0; i >= 0 && k < 5; i -= 6, k++) { const p = L.parts[i]; if (!p.coinPop) add(p.x, p.y, 95, clamp(p.life, 0, 0.6), p.c === '#fff' ? '#ffd9a0' : p.c); }
+    return out;
+  }
   function render() {
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     ctx.save();
@@ -1730,6 +1741,7 @@
     drawPlayerSpears();
     ctx.globalAlpha = 1;
     ctx.restore();
+    QuestLook.apply(ctx, cv, VW, VH, QUEST_LOOKS.has(L.def.name) ? L.def.name : 'theme' + th, questLights(), L.cam * ZOOM);
     if (P.dead) { ctx.fillStyle = `rgba(43,29,16,${clamp(1.2 - P.dead, 0, 0.55)})`; ctx.fillRect(0, 0, VW, VH); }
     ctx.restore();
     drawHud();
@@ -1776,6 +1788,7 @@
   musicBtn.addEventListener('click', () => { SFX.ensure(); MUSIC.toggle(); syncMusic(); }); syncMusic();
   const soundBtn = $('#sound'); const syncSound = () => { soundBtn.textContent = 'Sound: ' + (SFX.on ? 'on' : 'off'); };
   soundBtn.addEventListener('click', () => { SFX.ensure(); SFX.toggle(); syncSound(); }); syncSound();
+  QuestLook.button($('#calm'), $('#calm').className);
   const calmBtn = $('#calm'); const syncCalm = () => { calmBtn.textContent = 'Calm mode: ' + (calm ? 'on' : 'off'); calmBtn.setAttribute('aria-pressed', String(calm)); };
   calmBtn.addEventListener('click', () => { calm = !calm; store.set('aq-calm', calm); syncCalm(); }); syncCalm();
   document.addEventListener('visibilitychange', () => { if (document.hidden && S && S.mode === 'play') togglePause(); });

@@ -879,9 +879,16 @@ function overlay(){const art=document.getElementById('ultraHeroArt');
  if(mode==='won'){rect(0,0,W,H,'#060a1cc4');const id=SPRITE_BY.idle;if(id.img){const cw=id.img.naturalWidth/4,ch=id.img.naturalHeight/2,f=Math.floor(ticks/8)%8,h=360,w=h*cw/ch,by=-Math.abs(Math.sin(ticks*0.07))*14;c.drawImage(id.img,(f%4)*cw,(f>>2)*ch,cw,ch,W-w-60,H-h-40+by,w,h)}else if(art.complete&&art.naturalWidth){const h=300,w=h*art.naturalWidth/art.naturalHeight;c.drawImage(art,W-w-60,140,w,h)}centered('CYBERSPACE SAVED!',140,46,'#fff');txt('NULL.js has been deleted.',70,200,18,'#7cf8ee','left',800);txt('You patched all 10 programs:',70,240,15,'#ff8bc8','left',900);
   ['objects + arrays','prompt safety + textContent','loops + filter','find + least privilege','binary + toString(2)'].forEach((s,i)=>txt('✓ '+s,70,268+i*24,14,'#e6eeff','left',700));txt('FINAL SCORE '+score,70,410,22,'#fff','left',900);if(ticks%60<40)txt('PRESS ENTER TO PLAY AGAIN',70,450,14,'#ffd1e6','left',900)}}
 let lastUiMode='';
+// what is glowing right now, for the movie lighting (look.js)
+function ultraLights(z){const out=[],add=(x,y,r,a,col)=>{const X=x-camera;if(X>-r&&X<W+r)out.push({x:X,y:y+TOPX,r,a,c:col})};
+ for(const q of bullets)add(q.x+q.w/2,q.y+q.h/2,85,.34,q.owner==='hero'?(q.kind==='bolt'?'#ff79c6':'#4fe3c4'):'#ff5c6c');
+ for(const t of level.terminals)add(t.x+20,t.y+20,110,.2,t.solved?'#4fe3c4':ZONES[z].glow);
+ for(let i=0,k=0;i<fx.length&&k<4;i+=8,k++)add(fx[i].x,fx[i].y,100,Math.min(.35,fx[i].life/50),fx[i].col);
+ const b=level.boss;if(b&&b.active&&!b.dead)add(b.x+b.w/2,b.y+b.h/2,240,.25,ZONES[z].glow);
+ if(p&&p.sp&&p.sp.k==='beam')add(p.x+p.face*120,p.y+30,330,.9,'#ff79c6');return out}
 let RK=1;function draw(){c.setTransform(RK,0,0,RK,0,0);const um=(mode==='playing'||mode==='paused')?'play':'menu';const tm=mode==='title';if(um!==lastUiMode||tm!==lastTitle){lastUiMode=um;lastTitle=tm;document.body.classList.toggle('titlemode',tm);const tc=document.getElementById('touch');if(tc)tc.style.visibility=um==='play'?'':'hidden';fitStage()}const z=level?zone:0;c.save();if(shake>0)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);if(TOPX)c.translate(0,TOPX);bg(z,mode==='title'||mode==='won');
- if(level&&mode!=='title'){drawFans();drawSolids();drawPlats();drawTerminals();drawHazards();drawItems();for(const e of level.enemies)if((e.alive&&e.active)||(e.dieT!=null&&e.dieT<40))drawEnemy(e);drawBoss();drawBullets();drawHero();drawSpecialFx();drawFx()}
- c.restore();if(level&&mode!=='title'){hud();chatBox()}if(TOPX){if(['paused','clear','over','won'].includes(mode))rect(0,0,W,TOPX,mode==='over'?'#14040ccc':'#060a1cc4');c.save();c.translate(0,TOPX);overlay();c.restore()}else overlay()}
+ if(level&&mode!=='title'){drawFans();drawSolids();if(mode!=='cut')UltraLook.ground(c,canvas,W,H+TOPX,'z'+z,camera,(FLOOR+2+TOPX)/(H+TOPX));drawPlats();drawTerminals();drawHazards();drawItems();for(const e of level.enemies)if((e.alive&&e.active)||(e.dieT!=null&&e.dieT<40))drawEnemy(e);drawBoss();drawBullets();drawHero();drawSpecialFx();drawFx()}
+ c.restore();if(level&&mode!=='title'){if(mode!=='cut')UltraLook.apply(c,canvas,W,H+TOPX,'z'+z,ultraLights(z),camera);hud();chatBox()}if(TOPX){if(['paused','clear','over','won'].includes(mode))rect(0,0,W,TOPX,mode==='over'?'#14040ccc':'#060a1cc4');c.save();c.translate(0,TOPX);overlay();c.restore()}else overlay()}
 
 /* =====================================================================
    BRIEFINGS + CODE TERMINALS (DOM)
@@ -930,6 +937,7 @@ $('spriteRetry').addEventListener('click',async()=>{$('spriteFeedback').textCont
 $('spriteForget').addEventListener('click',async()=>{await forgetSprites();$('spriteFeedback').textContent='Saved sprites cleared.'});
 function togglePause(){if(mode==='playing')mode='paused';else if(mode==='paused')mode='playing';$('pause').textContent=mode==='paused'?'▶ Resume':'Ⅱ Pause'}
 $('pause').addEventListener('click',togglePause);
+UltraLook.button($('mute'),'action');
 $('mute').addEventListener('click',()=>{quiet=!quiet;$('mute').textContent=quiet?'🔇 Sound Off':'🔊 Sound On'});
 $('newGame').addEventListener('click',()=>{if(mode==='puzzle')return;startNew()});
 $('resumeGame').addEventListener('click',()=>{if(mode==='puzzle')return;resume()});
