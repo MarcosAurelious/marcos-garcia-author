@@ -579,12 +579,13 @@
   function fit() {
     const wrap = $('#arena'), portrait = innerHeight > innerWidth && innerWidth < 760;
     const touchy = document.body.classList.contains('touchy'), phoneWide = touchy && !portrait && innerHeight <= 520;
-    let w = portrait ? document.documentElement.clientWidth - 16 : phoneWide ? document.documentElement.clientWidth - 4 : Math.min(innerWidth - 24, (innerHeight - (touchy ? 24 : 120)) * VW / VH * 1.65);
+    let w = portrait ? document.documentElement.clientWidth - 16 : document.documentElement.clientWidth;
     w = Math.max(300, Math.floor(w)); wrap.style.width = w + 'px';
     SW = VW; SH = VH; PORTRAIT = portrait; BASE = { minX: 0, w: VW, h: VH }; WALL_L = 50; WALL_R = VW - 50;
     if (!portrait) {   // wide windows and phones held sideways: the stage stays put, the view widens to show more of the backdrop
-      const h = phoneWide ? innerHeight - 8 : Math.min(innerHeight - (touchy ? 24 : 120), w * VH / VW);
-      SW = Math.round(clamp(VH * w / Math.max(200, h), VW, VW * 1.65));
+      const pad = $('#touch'), under = touchy && !phoneWide ? (pad && pad.offsetHeight ? pad.offsetHeight : 130) + 14 : 0;   // tablets: the controls sit under the arena
+      const h = Math.min(innerHeight - under, phoneWide ? innerHeight : w * VH / VW);
+      SW = Math.round(clamp(VH * w / Math.max(200, h), VW, VW * 2));
       w = Math.min(w, Math.floor(h * SW / VH)); wrap.style.width = w + 'px';   // never taller than the window
       BASE = { minX: -(SW - VW) / 2, w: SW, h: VH };
     }
@@ -1868,8 +1869,47 @@
   const ART_SPOTS = { stage: [730, 241, 1035, 272], banner: [612, 291, 1098, 325], fight: [706, 828, 1010, 906], plate: [92, 690, 352, 812], frame: [128, 500, 318, 662] };
   function artBox(el, [x0, y0, x1, y1]) { Object.assign(el.style, { left: x0 / ART.w * 100 + '%', top: y0 / ART.h * 100 + '%', width: (x1 - x0) / ART.w * 100 + '%', height: (y1 - y0) / ART.h * 100 + '%' }); return el; }
   function artEl(tag, cls, box, parent = $('#art-stage')) { const e = document.createElement(tag); e.className = cls; if (tag === 'button') e.type = 'button'; artBox(e, box); parent.append(e); return e; }
+  // Screens much wider than the painting (phones held sideways): the same painted pieces, laid out edge to edge with bigger cards.
+  const artWide = () => innerWidth / innerHeight > (matchMedia('(pointer: coarse)').matches ? 1.85 : 2.05);
+  // show one piece of the painting inside an element
+  function artPaint(el, [x0, y0, x1, y1]) { const w = x1 - x0, h = y1 - y0; Object.assign(el.style, { backgroundImage: 'url(select-art.webp)', backgroundRepeat: 'no-repeat', backgroundSize: `${ART.w / w * 100}% ${ART.h / h * 100}%`, backgroundPosition: `${x0 / (ART.w - w) * 100}% ${y0 / (ART.h - h) * 100}%` }); }
+  function artPut(el, x, y, w, h) { Object.assign(el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
+  const ART_STRIP = [322, 179, 1360, 230], ART_TITLE = [484, 10, 1192, 130], ART_GO = [640, 822, 1078, 912];
+  function artLayoutWide(st) {
+    const W = innerWidth, H = innerHeight, cs = getComputedStyle($('#art-inset')), L = Math.max(8, parseFloat(cs.paddingLeft)), R = Math.max(8, parseFloat(cs.paddingRight)), g = 6, p = 6;
+    artPut(st, 0, 0, W, H);
+    const U = W - L - R - 12, heroMin = Math.max(150, U * 0.2), row = Math.max(26, Math.min(34, H * 0.085)), sa = (ART_STRIP[2] - ART_STRIP[0]) / (ART_STRIP[3] - ART_STRIP[1]);
+    let w1 = (U - heroMin - 6 * g) / 7;   // cards as wide as the space allows...
+    const need = (w) => { const cw = 7 * w + 6 * g; return cw / sa + row + w * 181 / 153 + (cw - 5 * g) / 6 * 160 / 168 + 3 * g + 2 * p; };
+    while (need(w1) > H && w1 > 30) w1 -= 0.5;   // ...or as tall
+    const cw = 7 * w1 + 6 * g, w2 = (cw - 5 * g) / 6, h1 = w1 * 181 / 153, h2 = w2 * 160 / 168, hero = U - cw, x0 = L + hero + 12, spare = H - need(w1);
+    // the logo takes whatever height is left over
+    const ti = $('.art-title'), ta = (ART_TITLE[2] - ART_TITLE[0]) / (ART_TITLE[3] - ART_TITLE[1]), th = Math.min(spare - g, cw * 0.8 / ta), showT = th >= 30; ti.hidden = !showT;
+    let y = p + (showT ? 0 : spare / 2); if (showT) { artPut(ti, x0 + (cw - th * ta) / 2, y + (spare - g - th) / 2, th * ta, th); y += spare; }
+    // mode and difficulty plaques
+    const sh = cw / sa, k = cw / (ART_STRIP[2] - ART_STRIP[0]); artPut($('.art-strip'), x0, y, cw, sh);
+    document.querySelectorAll('.hot-mode').forEach((b) => { const s = b.dataset.artMode ? ART_MODES[b.dataset.artMode] : ART_LEVELS[b.dataset.artLevel]; artPut(b, x0 + (s[0] - ART_STRIP[0]) * k, y + (s[1] - ART_STRIP[1]) * k, (s[2] - s[0]) * k, (s[3] - s[1]) * k); });
+    y += sh + g;
+    // stage picker, prompt, small buttons
+    const tools = $('.art-tools'); Object.assign(tools.style, { top: y + 'px', right: R + 'px', bottom: 'auto', height: row + 'px' });
+    const tw = tools.offsetWidth, sw = Math.min(190, cw * 0.27); artPut($('.hot-stage'), x0, y, sw, row); artPut($('.art-banner'), x0 + sw + 8, y, cw - sw - tw - 16, row); st.style.setProperty('--bw', (cw - sw - tw - 16) + 'px');
+    y += row + g;
+    document.querySelectorAll('.hot-card').forEach((b) => { const i = +b.dataset.i, [ax, ay, bx] = ART_CARDS[i], top = i < 7; artPut(b, x0 + (top ? i * (w1 + g) : (i - 7) * (w2 + g)), top ? y : y + h1 + g, top ? w1 : w2, top ? h1 : h2); artPaint(b, [ax, ay, bx, ay + (top ? 181 : 160)]); });
+    // the chosen fighter, name plate and FIGHT on the left
+    const ga = (ART_GO[2] - ART_GO[0]) / (ART_GO[3] - ART_GO[1]), gw = Math.min(hero, H * 0.2 * ga), gh = gw / ga, go = $('.hot-fight'); artPut(go, L + (hero - gw) / 2, H - gh - p, gw, gh); artPaint(go, ART_GO);
+    const ph = Math.max(44, H * 0.16), py = H - gh - ph - p; artPut($('.art-plate'), L, py, hero, ph); st.style.setProperty('--hero', hero + 'px');
+    const box = [L - 8, 0, hero + 20, py + ph * 0.3], a = box[2] / box[3], sH = Math.min(560, 385 / a), sW = sH * a; artPut($('.art-hero'), ...box); artPaint($('.art-hero'), [0, 158, sW, 158 + sH]);
+    const top = 44, fh = Math.min(py - top - 4, (hero - 16) * 0.92), fw = fh / 0.92; artPut($('.art-frame'), L + (hero - fw) / 2, top + (py - top - fh) / 2, fw, fh);
+    artPlate();
+  }
   function artLayout() {
     const st = $('#art-stage'); if (!st) return;
+    const wide = artWide(), sel = $('#art-sel'); sel.classList.toggle('wide', wide);
+    if (wide && $('.art-hero')) { ART.wide = true; artLayoutWide(st); return; }
+    if (ART.wide) {   // back to the whole painting (phone turned, window resized)
+      ART.wide = false; document.querySelectorAll('.hot-mode').forEach((b) => artBox(b, b.dataset.artMode ? ART_MODES[b.dataset.artMode] : ART_LEVELS[b.dataset.artLevel])); document.querySelectorAll('.hot-card').forEach((b) => { b.style.backgroundImage = 'none'; artBox(b, ART_CARDS[+b.dataset.i]); });
+      const go = $('.hot-fight'); go.style.backgroundImage = 'none'; artBox(go, ART_SPOTS.fight); artBox($('.hot-stage'), ART_SPOTS.stage); artBox($('.art-banner'), ART_SPOTS.banner); artBox($('.art-plate'), ART_SPOTS.plate); artBox($('.art-frame'), ART_SPOTS.frame); $('.art-tools').removeAttribute('style'); artPlate();
+    }
     const vw = innerWidth, vh = innerHeight, [sx0, sy0, sx1, sy1] = ART.safe;
     // as large as the window (no empty edges), but never so large that the buttons or cards are cut off
     const k = Math.min(Math.max(vw / ART.w, vh / ART.h), vw / (sx1 - sx0), vh / (sy1 - sy0)), w = ART.w * k, h = ART.h * k;
@@ -1879,6 +1919,8 @@
   }
   function buildArt() {
     if (!$('#art-stage')) return;
+    // extra pieces for the edge-to-edge layout; hidden while the whole painting is shown
+    const he = artEl('div', 'art-hero', [0, 0, 1, 1]), ti = artEl('div', 'art-title', ART_TITLE), sr = artEl('div', 'art-strip', ART_STRIP); artPaint(ti, ART_TITLE); artPaint(sr, ART_STRIP);
     for (const [m, box] of Object.entries(ART_MODES)) { const b = artEl('button', 'hot hot-mode', box); b.dataset.artMode = m; b.textContent = document.querySelector(`[data-mode="${m}"]`).textContent; b.addEventListener('click', () => { SFX.ensure(); document.querySelector(`[data-mode="${m}"]`).click(); }); }
     for (const [l, box] of Object.entries(ART_LEVELS)) { const b = artEl('button', 'hot hot-mode', box); b.dataset.artLevel = l; b.textContent = document.querySelector(`[data-level="${l}"]`).textContent; b.addEventListener('click', () => { SFX.ensure(); document.querySelector(`[data-level="${l}"]`).click(); }); }
     const sel = artEl('select', 'hot-stage', ART_SPOTS.stage); sel.id = 'art-stage-pick'; sel.setAttribute('aria-label', 'Stage');
@@ -1907,8 +1949,9 @@
     const i = ART.hover ?? chosen[0] ?? 0, c = ROSTER[i], fr = $('.art-frame');
     $('.art-plate b').textContent = c.name; $('.art-plate i').textContent = c.special.name + (PASSIVE[c.id] ? ' · ' + PASSIVE[c.id][0] : '');
     // Marcus is the painted hero on the left; anyone else appears in a gilded frame, cut from their own card
+    $('.art-hero').classList.toggle('off', i !== 0);
     if (i === 0) { fr.classList.remove('on'); return; }
-    const [x0, y0, x1] = ART_CARDS[i], [fx0, fy0, fx1, fy1] = ART_SPOTS.frame, sw = x1 - x0 - 14, sh = sw * (fy1 - fy0) / (fx1 - fx0), sx = x0 + 7, sy = y0 + 6;
+    const [x0, y0, x1] = ART_CARDS[i], [fx0, fy0, fx1, fy1] = ART.wide ? [0, 0, 1, 0.92] : ART_SPOTS.frame, sw = ART.wide ? Math.min(x1 - x0 - 14, (i < 7 ? 132 : 108) / 0.92) : x1 - x0 - 14, sh = sw * (fy1 - fy0) / (fx1 - fx0), sx = x0 + (x1 - x0 - sw) / 2, sy = y0 + 6;
     Object.assign(fr.style, { backgroundSize: ART.w / sw * 100 + '% auto', backgroundPosition: `${sx / (ART.w - sw) * 100}% ${sy / (ART.h - sh) * 100}%` });
     fr.classList.add('on');
   }
