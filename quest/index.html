@@ -4,12 +4,16 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; media-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="theme-color" content="#1a0d08">
   <title>The Aurelious Quest · A Marcus Aurelius Adventure by Marcos Garcia</title>
   <meta name="description" content="A side-scrolling adventure drawn in the style of Marcos Garcia's Stoic books. Marcus Aurelius runs, leaps and fights soldiers, eagles and electric fields to recover the lost scrolls of the Meditations.">
-  <link rel="stylesheet" href="../fonts.css">
-  <link rel="stylesheet" href="game.css?v=25">
+  <link rel="stylesheet" href="../play-lock.css?v=1">
+<link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="game.css?v=26">
 </head>
 <body>
 <main class="stage">
@@ -150,5 +154,6 @@
 </main>
 <script src="game.js?v=46"></script>
 <script src="../gamepad.js?v=1" data-game="quest" defer></script>
+<script src="../play-lock.js?v=1" defer></script>
 </body>
 </html>
