@@ -597,8 +597,13 @@ function step(){frameNo++;if(paused||phase==='menu'||phase==='matchover')return;
  if(phase==='roundover'){for(const f of fighters){f.input.left=f.input.right=f.input.down=f.input.guard=false;}updateFighter(fighters[0],fighters[1],0);updateFighter(fighters[1],fighters[0],1);roundTimer--;if(roundTimer<=0){if(fighters[0].wins>=2||fighters[1].wins>=2){const w=fighters[0].wins>=2?fighters[0]:fighters[1];if(mode==='arcade'){const finalWin=w===fighters[0]&&arcade.idx>=arcade.ladder.length-1;if(finalWin||w===fighters[1])startScene(buildWinScene(w),showResult);else showResult();}else startScene(buildWinScene(w),showResult);}else startNewRound();}}
  updateEffects();}
 
-function drawGame(){if(phase==='cutscene'&&scene){drawScene();if(paused){ctx.fillStyle='#05050ab9';ctx.fillRect(0,0,W,H);}return;}ctx.save();ctx.clearRect(0,0,W,H);drawStage();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake*.55);
- for(const f of fighters){drawShadow(f);}for(const f of fighters){drawFighter(f);}drawSpecialFX();drawFinisherFX();drawEffects();ctx.restore();drawHud();if(phase==='finisher')drawFinisherCinema();
+// what is glowing right now, for the movie lighting (look.js)
+const SPECIAL_GLOW={snow:'#fff0b0',spray:'#e8405c',spirit:'#7fd8ff'};
+function curseLights(){const out=[];for(const p of specialProjectiles)out.push({x:p.x,y:p.y,r:230,a:.85,c:p.col||SPECIAL_GLOW[p.type]||'#c08cff'});
+ for(const e of effects)if(e.type==='ring')out.push({x:e.x,y:e.y,r:210,a:e.life/13*.8,c:e.col});
+ for(let i=0,k=0;i<sparks.length&&k<4;i+=7,k++)out.push({x:sparks[i].x,y:sparks[i].y,r:120,a:Math.min(.5,sparks[i].life/28),c:sparks[i].col});return out;}
+function drawGame(){if(phase==='cutscene'&&scene){drawScene();if(paused){ctx.fillStyle='#05050ab9';ctx.fillRect(0,0,W,H);}return;}ctx.save();ctx.clearRect(0,0,W,H);drawStage();CurseLook.ground(ctx,canvas,W,H,'stage'+stage,0);if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake*.55);
+ for(const f of fighters){drawShadow(f);}for(const f of fighters){drawFighter(f);}drawSpecialFX();drawFinisherFX();drawEffects();ctx.restore();CurseLook.apply(ctx,canvas,W,H,'stage'+stage,curseLights(),0);drawHud();if(phase==='finisher')drawFinisherCinema();
  if(loadHold&&!paused){const L=matchLoad();ctx.fillStyle='#05050acc';ctx.fillRect(0,0,W,H);overlayWords('SUMMONING',`LOADING FIGHTERS · ${L.done} OF ${L.total}`);ctx.fillStyle='#2a111b';ctx.fillRect(490,392,300,6);ctx.fillStyle='#d35c58';ctx.fillRect(490,392,300*L.done/L.total,6);}
  else if(phase==='intro'){if(mode==='practice')overlayWords(introTimer>50?'PRACTICE':'FIGHT!',introTimer>50?'TEST DUMMY · '+fighters[1].r.name.toUpperCase():'');else overlayWords(introTimer>87?'ROUND '+(fighters[0].wins+fighters[1].wins+1):'FIGHT!',introTimer>87?(mode==='arcade'?arcadeLabel():'PROVE YOUR REDEMPTION'):'');}
  if(phase==='roundover'){const word=champion?champion===fighters[0]?'ROUND WON':'ROUND LOST':'DRAW';overlayWords(lastFinisher&&champion&&lastFinisher.owner===champion.r.name?'FINISHER!':word,champion?champion.r.name+' PREVAILS':'NEITHER SOUL YIELDS');}
@@ -779,3 +784,4 @@ window.__curseboundDebug={
 };
 requestAnimationFrame(tick);
 })();
+CurseLook.button(document.getElementById('soundBtn'));

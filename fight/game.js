@@ -1720,6 +1720,19 @@
     ctx.restore();
   }
 
+  // movie lighting (look.js): which look fits this backdrop, and what is glowing right now
+  const ARENA_KEYS = new Set(['battlefield', 'forge', 'colosseum', 'hades', 'underworld', 'gate', 'pluto', 'sea', 'gorgon', 'diana', 'chiron', 'labyrinth', 'pantheon', 'planets', 'eternity', 'tesla', 'orbs', 'lab', 'chamber', 'sketch']);
+  const ARENA_LOOK = () => { const k = ((G.bg && G.bg.src || '').match(/bg-([a-z]+)/) || [])[1]; return ARENA_KEYS.has(k) ? k : 'other'; };
+  function arenaLights() {
+    const out = [], add = (x, y, r, a, c) => out.push({ x: (x - CAM.x0) * CAM.s, y: (y - CAM.top) * CAM.s, r: r * CAM.s, a, c });
+    G.p.forEach((f) => { const c = f.ch.special.col[0], y = f.y - BODY_H * f.ch.size * 0.55;
+      if (f.superOn || f.meter >= 100) add(f.x, y, 190, 0.45, c); if (powering(f)) add(f.x, y, 260, 0.8, c); });
+    G.shots.forEach((s) => add(s.x, s.y, 150, 0.8, (s.col && s.col[0]) || '#ffd27a'));
+    (G.xshots || []).forEach((s) => add(s.x, s.y, 170, 0.8, G.p[s.owner].ch.special.col[0]));
+    (G.xfx || []).forEach((e) => add(e.x, e.y - 60, 260, 1 - e.t / e.dur, '#ff9a4a'));
+    (G.rings || []).forEach((r) => add(r.x, r.y, r.r * 2.2, (1 - r.t / r.max) * 0.9, r.col));
+    return out;
+  }
   function render() {
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     if (!G) { ctx.fillStyle = '#120c08'; ctx.fillRect(0, 0, SW, SH); return; }
@@ -1733,10 +1746,11 @@
       CX = clamp(CX, BASE.minX + Wv / 2, BASE.minX + BASE.w - Wv / 2);
       CAM = { x0: CX - Wv / 2, s: SW / Wv, top: VH - Hv, w: Wv, h: Hv }; ctx.scale(CAM.s, CAM.s); ctx.translate(-CAM.x0, -CAM.top);
     }
-    drawBg(); const order = G.p.slice().sort((x, y) => (x.state === 'attack') - (y.state === 'attack')); G.p.forEach(drawPowerAura); order.forEach((f) => drawFighter(drawView(f))); drawAttacks(); G.p.forEach(drawShield); drawXShots();
+    drawBg(); const look = ARENA_LOOK(); ArenaLook.ground(ctx, cv, SW, SH, look, 0, clamp((FLOOR - 14 - CAM.top) * CAM.s / SH, 0, 1));
+    const order = G.p.slice().sort((x, y) => (x.state === 'attack') - (y.state === 'attack')); G.p.forEach(drawPowerAura); order.forEach((f) => drawFighter(drawView(f))); drawAttacks(); G.p.forEach(drawShield); drawXShots();
     if (G.flash > 0 && !calm) { ctx.fillStyle = `rgba(255,255,255,${G.flash * 0.6})`; ctx.fillRect(-VW, -VH, VW * 3, VH * 3); }
     else if (G.flash > 0) { ctx.fillStyle = 'rgba(10,6,20,0.35)'; ctx.fillRect(-VW, -VH, VW * 3, VH * 3); }
-    ctx.restore(); drawHud();
+    ctx.restore(); ArenaLook.apply(ctx, cv, SW, SH, look, arenaLights(), 0); drawHud();
     if (G.cutin && !G.cutin.painted) drawSpecialCutin(G.cutin);
   }
   function drawSpecialCutin(c) {
@@ -1973,6 +1987,7 @@
   const syncBtns = () => { $('#m-music').textContent = 'Music: ' + (MUSIC.on ? 'on' : 'off'); $('#m-sound').textContent = 'Sound: ' + (SFX.on ? 'on' : 'off'); $('#m-calm').textContent = 'Calm mode: ' + (calm ? 'on' : 'off'); $('#m-calm').setAttribute('aria-pressed', String(calm)); };
   $('#m-music').addEventListener('click', () => { SFX.ensure(); MUSIC.toggle(); syncBtns(); });
   $('#m-sound').addEventListener('click', () => { SFX.ensure(); SFX.toggle(); syncBtns(); });
+  ArenaLook.button($('#m-calm'), 'btn');
   $('#m-calm').addEventListener('click', () => { calm = !calm; store.set('af-calm', calm); syncBtns(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.mode !== 'over' && !G.pause) togglePause(true); });
   if (document.fonts) ['24px "Metal Mania"', '24px "Bebas Neue"'].forEach((f) => document.fonts.load(f).catch(() => {}));   // canvas text needs the fonts loaded before first use
