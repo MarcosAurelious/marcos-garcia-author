@@ -24,6 +24,12 @@ body.playing #help{opacity:0}
 #home:hover,#home:focus-visible{background:rgba(227,179,71,.22);outline:none}
 body.playing #home{opacity:0;pointer-events:none}
 @media (pointer:coarse){ #home{bottom:max(10px,env(safe-area-inset-bottom,0px));font-size:11px;padding:8px 14px} }
+#gfx{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:44px;z-index:6;padding:8px 12px;border-radius:999px;border:1px solid rgba(143,220,255,.6);background:rgba(8,7,13,.82);color:#bfeaff;
+  font:700 11px var(--pixel);cursor:pointer;transition:opacity .4s}
+#gfx:hover,#gfx:focus-visible{background:rgba(80,170,255,.25);outline:none}
+body.playing #gfx{opacity:0;pointer-events:none}
+@media (pointer:coarse){ #gfx{bottom:max(10px,env(safe-area-inset-bottom,0px));right:max(8px,env(safe-area-inset-right,0px))} }
+@media (pointer:coarse) and (orientation:portrait){ #gfx{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 54px)} }
 #help b{color:var(--gold);font-weight:400}
 .pad,#turn{display:none}
 /* Touch screens: the game fills the phone, with electric special buttons in columns at both sides. */

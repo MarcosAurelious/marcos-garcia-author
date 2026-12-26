@@ -964,6 +964,7 @@ function render(dt) {
   if (G.shake > 0) ctx.translate(rnd(-1, 1) * G.shake * 10, rnd(-1, 1) * G.shake * 10);
   ctx.fillStyle = '#000'; ctx.fillRect(-20, -20, W + 40, H + 40);
   drawBackground(dt);
+  if (ST) LegioFX.ground(ctx, C, W, H, ST.bg, ST.scrollFar);
   if (G.state === 'title' || G.state === 'loading') { ctx.restore(); drawTitle(); return; }
   if (G.state === 'cut') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.restore(); return; }
   if (ST) {
@@ -981,10 +982,27 @@ function render(dt) {
     drawFx();
   }
   ctx.restore();
+  if (ST) LegioFX.apply(ctx, C, W, H, ST.bg, sceneLights(), ST.scrollFar);
   if (G.flash > 0) { ctx.fillStyle = `rgba(150,190,255,${G.flash})`; ctx.fillRect(0, 0, W, H); }
   if (ST) drawHUD();
   if (G.state === 'promo') drawPromo(); else if (G.state === 'interlude') drawInterlude(); else if (G.state === 'over') drawOver(); else if (G.state === 'victory') drawVictory();
   if (G.paused && G.state === 'play') { shade(0.55); centerText('PAUSED', H / 2 - 10, 44, '#f2e5c3', true); centerText('Press P or tap to resume', H / 2 + 30, 13, '#9a8c74'); }
+}
+// what is glowing right now, for the movie lighting in fx.js (strongest first)
+function sceneLights() {
+  const side = ST.view === 'side', out = [], add = (x, y, r, a, c) => out.push({ x, y, r, a, c });
+  if (P && !P.dead) add(side ? P.x - 50 : P.x, side ? P.y : P.y + 36, 130, 0.5 + 0.06 * Math.sin(G.t * 23), [0.35, 0.65, 1]);
+  for (const f of fx) {
+    if (f.t < 0) continue;
+    if (f.k === 'boom') add(f.x, f.y, 170, 1 - f.t / 0.45, [1, 0.55, 0.22]);
+    else if (f.k === 'big') add(f.x, f.y, 330, 1.2 * Math.max(0, 1 - f.t / 0.9), [1, 0.6, 0.28]);
+    else if (f.k === 'emp' || f.k === 'ring') add(f.x, f.y, 420, 0.8 * Math.max(0, 1 - f.t / 0.9), [0.4, 0.7, 1]);
+  }
+  for (const a of arcs) for (const p of a.pts) add(p.x, p.y, 150, 0.9 * (1 - a.t / 0.45), [0.45, 0.65, 1]);
+  for (const e of enemies) if (e.beam && e.beam.st !== 'off' && e.beam.st !== 'tele') add(e.x, H * 0.75, 260, 0.9, [1, 0.3, 0.3]);
+  out.sort((a, b) => b.a * b.r - a.a * a.r);
+  for (const b of pb) { if (out.length >= 10) break; add(b.x, b.y, 80, 0.45, [0.45, 0.75, 1]); }
+  return out;
 }
 function drawArsenal(p) {
   const s = 32 * (1 + Math.sin(p.t * 6) * 0.06); ctx.save(); ctx.translate(p.x, p.y);
@@ -1183,6 +1201,7 @@ function drawTitle() {
   // title backdrop: Latium side view scrolling
   const far = IMG.l1s_far, near = IMG.l1s_near;
   if (far && far.width) { const s = H / 941; tileMirror(far, 0, 660 * s, G.t * 20); tileMirror(near, 640 * s, 301 * s, G.t * 80); }
+  LegioFX.apply(ctx, C, W, H, 'title', [], G.t * 20);
   shade(0.45);
   const ready = loadedCount >= assetTotal;
   goldText('LEGIO STELLARIS', 120, 66);
@@ -1240,5 +1259,10 @@ function frame(now) {
 resize(); C.focus();
 if (document.fonts) { document.fonts.load('600 20px "Cormorant Garamond"'); document.fonts.load('12px "Space Mono"'); }
 requestAnimationFrame(frame);
+// movie lighting on / off
+const gfxBtn = document.getElementById('gfx');
+const gfxLabel = () => { gfxBtn.textContent = 'Movie look: ' + (LegioFX.on ? 'on' : 'off'); gfxBtn.setAttribute('aria-pressed', String(LegioFX.on)); };
+gfxBtn.addEventListener('click', () => { LegioFX.toggle(); gfxLabel(); C.focus(); }); gfxLabel();
+addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat) { LegioFX.toggle(); gfxLabel(); } });
 // test hook (used for automated playtesting)
 window.__legio = { G, get ST() { return ST; }, get P() { return P; }, startPhase, playCutscene, endCutscene, skip(t) { if (ST) ST.t = t; }, get enemies() { return enemies; }, kill(e) { damageEnemy(e, 1e6); } };
