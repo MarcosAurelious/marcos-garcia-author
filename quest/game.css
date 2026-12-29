@@ -133,6 +133,8 @@ body:not(.touchy) .set-note { display: none; }
   body.touchy .stage { padding-top: 6px; }
 }
 .overlay:not([hidden]) ~ .gear, .overlay:not([hidden]) ~ .settings { display: none; }
+/* the thumb buttons step aside while a chapter card is open, so they never cover its button */
+.overlay:not([hidden]) ~ .touch { visibility: hidden; }
 
 /* desktop: the game fills the window; JS sets the exact width */
 .screen-game { max-width: none; }
