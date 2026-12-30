@@ -319,7 +319,7 @@
       "stats": {
         "height": 258,
         "weight": 1.08,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 1.06
       },
       "sheets": {
@@ -412,7 +412,7 @@
       "stats": {
         "height": 292,
         "weight": 0.86,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 0.96
       },
       "sheets": {
@@ -507,7 +507,7 @@
       "stats": {
         "height": 280,
         "weight": 1,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 1.05
       },
       "sheets": {
@@ -593,7 +593,7 @@
       "stats": {
         "height": 300,
         "weight": 1.24,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 1.15
       },
       "sheets": {
@@ -680,7 +680,7 @@
       "stats": {
         "height": 272,
         "weight": 0.89,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 0.98
       },
       "sheets": {
@@ -766,7 +766,7 @@
       "stats": {
         "height": 236,
         "weight": 0.78,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 0.9
       },
       "sheets": {
@@ -855,7 +855,7 @@
       "stats": {
         "height": 264,
         "weight": 0.84,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 0.95
       },
       "sheets": {
@@ -948,7 +948,7 @@
       "stats": {
         "height": 280,
         "weight": 0.93,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 1
       },
       "sheets": {
@@ -1045,7 +1045,7 @@
       "stats": {
         "height": 292,
         "weight": 0.83,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 0.98
       },
       "sheets": {
@@ -1142,7 +1142,7 @@
       "stats": {
         "height": 283,
         "weight": 0.91,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 1.04
       },
       "sheets": {
@@ -1235,7 +1235,7 @@
       "stats": {
         "height": 252,
         "weight": 1,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 0.92
       },
       "sheets": {
@@ -1303,7 +1303,7 @@
       "stats": {
         "height": 281,
         "weight": 1.16,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 1.12
       },
       "sheets": {
@@ -1367,7 +1367,7 @@
       "stats": {
         "height": 280,
         "weight": 1.02,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 1.06
       },
       "sheets": {
@@ -1448,7 +1448,7 @@
       "stats": {
         "height": 280,
         "weight": 0.94,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 1.03
       },
       "sheets": {
@@ -1533,7 +1533,7 @@
       "stats": {
         "height": 280,
         "weight": 0.92,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 1.04
       },
       "sheets": {
@@ -1612,7 +1612,7 @@
       "stats": {
         "height": 285,
         "weight": 0.95,
-        "speed": 4.4,
+        "speed": 5.5,
         "power": 1.06
       },
       "sheets": {
@@ -1701,9 +1701,9 @@
     "hk": 0.91
   },
   "jump": {
-    "velocity": 18.4,
-    "gravity": 0.78,
-    "forwardSpeed": 6.8,
+    "velocity": 20.24,
+    "gravity": 0.944,
+    "forwardSpeed": 8.5,
     "note": "Higher arc and committed forward speed so a fighter can clear an opponent; bodies only push apart when both are near the ground."
   }
 }
