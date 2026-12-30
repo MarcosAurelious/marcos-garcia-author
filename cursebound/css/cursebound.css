@@ -152,3 +152,25 @@ h1{color:#ece3d8;text-shadow:0 4px 5px #000,0 0 22px #750a28,0 0 39px #551044}
 @media(max-height:430px){.pause-panel{padding:10px 18px}.pause-panel h2{font-size:24px;margin-bottom:4px}.move-row{padding:4px;font-size:11px}.pause-buttons{margin-top:8px}.pause-buttons button{padding:9px 14px}}
 /* let a finger that lands on a card still scroll the menu on iPad */
 #menu *{touch-action:pan-y}
+
+/* v5.4 select screen on phones and tablets held upright (positions are set in game.js) */
+.tall-art{display:none}
+#menu.gothic-ready.tall{overflow:hidden}
+#menu.gothic-ready.tall .menu-inner{position:absolute;inset:0;max-width:none;padding:0;margin:0}
+#menu.gothic-ready.tall #selectStage{position:absolute;inset:0;overflow:hidden}
+#menu.gothic-ready.tall #selectStage::before{content:'';position:absolute;inset:-30px;background:url(../assets/character_select_gothic_v51.webp) 8% center/cover no-repeat;filter:blur(16px) brightness(.42) saturate(1.2)}
+#menu.gothic-ready.tall #gothicSelectArt{display:none}
+#menu.gothic-ready.tall .tall-art{display:block;position:absolute;pointer-events:none;box-sizing:border-box}
+#menu.gothic-ready.tall .tall-hero{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);-webkit-mask:linear-gradient(#000 90%,transparent);mask:linear-gradient(#000 90%,transparent)}
+#menu.gothic-ready.tall .tall-banner{-webkit-mask:linear-gradient(90deg,transparent,#000 6% 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
+#menu.gothic-ready.tall .select-glow{z-index:3}
+#menu.gothic-ready.tall #centerName span{font-size:var(--nm,20px)}
+#menu.gothic-ready.tall #pickPrompt span{font-size:var(--pp,15px);letter-spacing:.16em}
+#menu.gothic-ready.tall .fighter-card.art-slot{border-radius:8px}
+#menu.gothic-ready.tall #arenaPick{transform:none;box-sizing:border-box;padding:0 10px;gap:8px;border-radius:6px;font-size:12px}
+#menu.gothic-ready.tall #arenaPick label{display:block}
+#menu.gothic-ready.tall #arenaPick select{flex:1;min-width:0;font-size:17px;padding:0 18px 0 4px;background-size:10px auto}
+#menu.gothic-ready.tall #arenaPick::before{content:none}
+/* the exit button tucks into the corner so it never sits on a fighter card */
+body:has(#menu.tall:not([hidden])) #play-lock{top:max(8px,env(safe-area-inset-top,0px))}
+body:has(#menu.tall:not([hidden])) #play-lock .tip{left:0;top:46px}

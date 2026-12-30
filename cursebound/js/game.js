@@ -150,6 +150,45 @@ function markSelected(){showCenter(selected);grid.querySelectorAll('.fighter-car
 markSelected();warmFighter(selected);
 for(let i=0;i<DATA.stages.length;i++){let opt=document.createElement('option');opt.value=i;opt.textContent=stageNames[i];$('stageSelect').appendChild(opt);}
 $('stageSelect').value=0;$('stageSelect').addEventListener('change',e=>stage=Number(e.target.value));
+// v5.4 phones and tablets held upright: the same painting, cut into pieces and stacked to fill the screen
+let tallHero=null,tallBanner=null;const tallOrig=new Map();
+function layoutSelect(){
+ if(!SEL||!SEL.centerPanel)return;
+ const W=innerWidth,H=innerHeight,tall=H>W,stageEl=$('selectStage'),AW=1256,AH=696;
+ const parts=()=>[...grid.querySelectorAll('.art-slot'),...Object.values(selectGlows),...Object.values(centerPanels),centerName,...stageEl.querySelectorAll('.art-menu-btn'),$('arenaPick'),$('pickPrompt')];
+ menu.classList.toggle('tall',tall);
+ if(!tall){for(const [el,css] of tallOrig)el.style.cssText=css;tallOrig.clear();fitCenterName();return;}
+ if(!tallHero){tallHero=document.createElement('div');tallHero.className='tall-art tall-hero';tallBanner=document.createElement('div');tallBanner.className='tall-art tall-banner';stageEl.prepend(tallHero,tallBanner);}
+ if(!tallOrig.size)for(const el of parts())tallOrig.set(el,el.style.cssText);
+ const put=(el,x,y,w,h)=>Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+ // show the slice of the painting that starts at (sx,sy), k screen pixels per painted pixel
+ const paint=(el,sx,sy,k)=>Object.assign(el.style,{backgroundImage:'url('+SEL.art+')',backgroundRepeat:'no-repeat',backgroundSize:AW*k+'px '+AH*k+'px',backgroundPosition:-sx*k+'px '+-sy*k+'px'});
+ const cs=getComputedStyle(tallHero),T=parseFloat(cs.paddingTop)||0,B=parseFloat(cs.paddingBottom)||0;
+ const HERO=360,CX=630,CW=88,CY=374,CH=168,BAN=[375,571,510,40],BW=211,BH=54,g=Math.max(4,Math.min(10,H*.008)),m=8;
+ const full=Math.min(W-2*m,860),btnH=Math.max(38,Math.min(H*.062,full/2*BH/BW)),btnW=btnH*BW/BH,banW=Math.min(full,520),banH=banW*BAN[3]/BAN[2],pick=36;
+ const fixed=T+B+banH+pick+2*btnH+6*g+6,heroMin=Math.max(H*.19,W/AW*HERO),room=H-fixed-heroMin;
+ // three rows of five, or two rows of seven on short screens: whichever gives bigger cards
+ const fit=(cols,rows)=>Math.min((full-(cols-1)*g)/cols,(room-(rows-1)*g)/rows*CW/CH),w5=fit(5,3),w7=fit(7,2),cols=w5>=w7?5:7,rows=cols===5?3:2,w=Math.max(w5,w7),h=w*CH/CW,k=w/CW;
+ const zone=H-fixed-rows*h-(rows-1)*g,hk=Math.min(zone/HERO,W/430),hh=HERO*hk,hx=W/2-CX*hk,spare=(zone-hh)/5;
+ put(tallHero,0,T,W,hh);paint(tallHero,-hx/hk,3,hk);
+ const onHero=(el,b)=>put(el,hx+b.x/100*AW*hk,T+(b.y/100*AH-3)*hk,b.w/100*AW*hk,b.h/100*AH*hk);
+ for(const im of Object.values(centerPanels))onHero(im,SEL.centerPanel);
+ onHero(centerName,SEL.nameBanner);stageEl.style.setProperty('--nm',36.4*hk+'px');
+ let y=T+hh+g+spare;
+ put(tallBanner,(W-banW)/2,y,banW,banH);paint(tallBanner,BAN[0],BAN[1],banW/BAN[2]);
+ put($('pickPrompt'),(W-banW)/2+banW*.055,y+banH*.17,banW*.89,banH*.62);stageEl.style.setProperty('--pp',Math.min(20,banW*.04)+'px');
+ y+=banH+g+spare;
+ SEL.cards.forEach((c,i)=>{const r=Math.floor(i/cols),n=Math.min(cols,SEL.cards.length-r*cols),x=(W-n*w-(n-1)*g)/2+(i%cols)*(w+g),top=y+r*(h+g),btn=grid.querySelector(`[data-id="${c.id}"]`),gl=selectGlows[c.id];if(!btn)return;
+  const gw=SEL.glowSize.w/100*AW,sx=(c.x+c.w/2)/100*AW-CW/2;
+  put(btn,x,top,w,h);paint(btn,sx,CY,k);
+  if(gl)put(gl,x+(w-gw*k)/2,top+(c.glowY/100*AH-CY)*k,gw*k,SEL.glowSize.h/100*AH*k);});
+ y+=rows*h+(rows-1)*g+g+spare;
+ put($('arenaPick'),(W-Math.min(full,300))/2,y,Math.min(full,300),pick);y+=pick+g+spare;
+ stageEl.querySelectorAll('.art-menu-btn').forEach((b,i)=>{const s=(SEL.menuButtons||[]).find(q=>q.target===b.dataset.target);if(!s)return;
+  put(b,i%2?W/2+g/2:W/2-g/2-btnW,y+Math.floor(i/2)*(btnH+g),btnW,btnH);paint(b,s.x/100*AW,s.y/100*AH,btnW/(s.w/100*AW));});
+ fitCenterName();
+}
+layoutSelect();addEventListener('resize',layoutSelect);addEventListener('orientationchange',()=>setTimeout(layoutSelect,200));
 // v5.0 VS CPU / 2 Players: the banner asks for an opponent and the next card tapped starts the fight
 let pickMode=null,pickTimer=0;
 const PICK_TEXT={cpu:'CHOOSE YOUR OPPONENT',local:'PLAYER 2 · CHOOSE'};
