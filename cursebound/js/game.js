@@ -31,7 +31,7 @@ const jumpImgs=lazyImgs(Object.fromEntries(Object.entries(JUMP_POSES).filter(([i
 const JUMP_CROUCH_TICKS=5,LAND_TICKS=7;
 const ATTACK_SPEED=DATA.attackSpeed??1; // per button: 0.8 = that attack takes 25% longer
 const attackRate=m=>{const v=typeof ATTACK_SPEED==='object'?(ATTACK_SPEED[m]??1):ATTACK_SPEED;return Math.min(1.5,Math.max(.4,+v||1));};
-const JUMP=Object.assign({velocity:18.4,gravity:.78,forwardSpeed:6.8},DATA.jump||{});
+const JUMP=Object.assign({velocity:20.24,gravity:.944,forwardSpeed:8.5},DATA.jump||{});
 // v4.4 knockdown art: per-fighter KO sheets (or frames from the fighter's own sheet)
 const koImgs=lazyImgs(Object.fromEntries(FIGHTERS.filter(f=>f.ko&&f.ko.sheet).map(f=>[f.id,f.ko.sheet])));
 // ---- Cutscenes: 6-panel comic sheets (2x3). Intro panels play before round 1, win panels after the match. ----
@@ -444,7 +444,7 @@ function direction(side,dir,held){const f=fighters[side];if(!f)return;const befo
   if(forward&&ticks-f.motion.downAt<550)f.motion.forwardAt=ticks;
   if(ticks-lastPress[who][dir]<300&&forward&&ticks-f.motion.downAt>=550)requestDash(side,dir==='right'?1:-1);lastPress[who][dir]=ticks;}}
 
-function requestDash(side,dir){const f=fighters[side];if(!f||phase!=='fight'||f.stun||f.action||!f.grounded||f.dashCD>0)return;f.dash=14;f.dashCD=36;f.inv=5;f.vx=dir*14;f.face=dir;f.animation='dash';f.animTime=0;blip(165,.07,'triangle',.035);spawnDust(f.x,GROUND,dir);}
+function requestDash(side,dir){const f=fighters[side];if(!f||phase!=='fight'||f.stun||f.action||!f.grounded||f.dashCD>0)return;f.dash=14;f.dashCD=30;f.inv=5;f.vx=dir*17;f.face=dir;f.animation='dash';f.animTime=0;blip(165,.07,'triangle',.035);spawnDust(f.x,GROUND,dir);}
 function pressed(side,action){
  if(phase==='cutscene'){if(!paused)skipScene();return;}
  if(phase!=='fight'||paused)return;
@@ -518,7 +518,7 @@ function cpuThink(f,foe){
 }
 function accelerate(f,delta,friction=.7){const desired=(f.input.right?1:0)-(f.input.left?1:0);
  if(!f.grounded){if(desired&&Math.sign(f.vx)!==desired)f.vx+=desired*.18;return;}
- const max=f.r.speed;const target=desired*max;f.vx+=(target-f.vx)*.21;if(!desired){f.vx*=friction;if(Math.abs(f.vx)<.12)f.vx=0;}}
+ const max=f.r.speed;const target=desired*max;f.vx+=(target-f.vx)*.28;if(!desired){f.vx*=friction;if(Math.abs(f.vx)<.12)f.vx=0;}}
 function updateFighter(f,opponent,side){
  if(f.health<=0){f.ko=true;f.action=null;f.dash=0;f.guard=false;f.animation='ko';f.animTime=(f.animTime||0)+1;
   if(!f.grounded){f.vy+=JUMP.gravity;f.y+=f.vy;if(f.y>=GROUND){f.y=GROUND;f.vy=0;f.grounded=true;shake=Math.max(shake,7);spawnDust(f.x,GROUND,-f.face);spawnDust(f.x-f.face*60,GROUND,-f.face);}}
@@ -529,7 +529,7 @@ function updateFighter(f,opponent,side){
   const backHeld=(f.face===1&&f.input.left)||(f.face===-1&&f.input.right);
   f.guard=(f.input.guard||backHeld)&&f.grounded&&!f.action&&!f.dash;
   f.crouch=f.input.down&&f.grounded&&!f.action;
-  if(f.dash>0){f.dash--;f.vx=f.face*(12+Math.max(0,f.dash-8)*.28);}
+  if(f.dash>0){f.dash--;f.vx=f.face*(14.5+Math.max(0,f.dash-8)*.34);}
   else if(f.guard){f.vx*=.55;}
   else{accelerate(f);if(f.action)f.vx*=.72;}
  }
