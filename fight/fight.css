@@ -144,9 +144,9 @@ body.touchy .touch { display: flex; }
 @media (max-height: 520px) { .menu-home { padding: .4rem .9rem; } }
 @media (prefers-reduced-motion: reduce) { .home::after { animation: none; display: none; } }
 
-/* ---------- painted select screen (landscape and desktop) ---------- */
+/* ---------- painted select screen (every screen shape) ---------- */
 .art-sel { display: none; }
-@media (min-aspect-ratio: 1/1) {
+@media all {
   body:has(#s-select:not([hidden])) { overflow: hidden; }
   .art-sel { display: block; position: fixed; inset: 0; z-index: 5; overflow: hidden; background: #0b0705; }
   .select > :not(.art-sel):not(.sel-head) { display: none !important; }
@@ -282,8 +282,8 @@ body.touchy .touch { display: flex; }
 #intro.out { animation: boss-out .5s ease-in both; }
 
 /* ---------- edge-to-edge select screen (phones held sideways and very wide windows) ---------- */
-#art-inset { position: absolute; visibility: hidden; padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
-.art-hero, .art-title, .art-strip { position: absolute; pointer-events: none; display: none; }
+#art-inset { position: absolute; visibility: hidden; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.art-hero, .art-title, .art-strip, .art-strip2 { position: absolute; pointer-events: none; display: none; }
 .art-sel.wide .art-hero, .art-sel.wide .art-strip, .art-sel.wide .art-title:not([hidden]) { display: block; }
 .art-sel.wide .art-stage > picture { display: none; }
 .art-sel.wide .art-back { inset: 0; filter: none; background: linear-gradient(90deg, rgba(8,4,3,.15), rgba(8,4,3,.62) 34%, rgba(8,4,3,.62)), url(select-wide.webp) center / cover no-repeat; }
@@ -302,6 +302,18 @@ body.touchy .touch { display: flex; }
 .art-sel.wide .hot-fight { clip-path: none; } .art-sel.wide .hot-fight:disabled { background-color: transparent; filter: brightness(.55) saturate(.7); }
 .art-sel.wide .hot-fight.ready { animation: af-fight-wide 1.6s ease-in-out infinite; } @keyframes af-fight-wide { 50% { filter: brightness(1.3) drop-shadow(0 0 8px rgba(255, 150, 40, .8)); } }
 @media (prefers-reduced-motion: reduce) { .art-sel.wide .hot-fight.ready { animation: none; } }
+
+/* phones and tablets held upright */
+.art-sel.tall .art-strip2 { display: block; }
+.art-sel.tall .art-strip, .art-sel.tall .art-strip2 { -webkit-mask: none; mask: none; }
+.art-sel.tall .art-back { background: linear-gradient(rgba(8,4,3,.2), rgba(8,4,3,.62) 34%, rgba(8,4,3,.7)), url(select-wide.webp) 52% center / cover no-repeat; }
+.art-sel.tall .art-home { display: flex; align-items: center; padding: 0 10px; font-size: 12px; box-sizing: border-box; }
+.art-sel.tall .art-plate b { font-size: var(--nm, 24px); } .art-sel.tall .art-plate i { font-size: clamp(12px, calc(var(--nm, 24px) * .58), 24px); }
+.art-sel.tall .art-plate.one b { white-space: nowrap; } .art-sel.tall .art-plate.tight i { display: none; }
+.art-sel.tall .art-title { -webkit-mask: linear-gradient(90deg, transparent, #000 5% 95%, transparent), linear-gradient(transparent, #000 10% 88%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 5% 95%, transparent), linear-gradient(transparent, #000 10% 88%, transparent); mask-composite: intersect; }
+.art-sel.tall .hot-stage { font-size: 16px; }   /* 16px keeps iPhones from zooming in on the picker */
+.art-sel.tall .hot-mode::after { content: ''; position: absolute; inset: -7px 0; }   /* a taller touch target than the painted plaque */
+.art-sel.tall .hot-card[data-tag]:not([data-tag=""])::before { top: 3px; left: 3px; }
 
 /* the fight uses the whole window */
 @media (min-aspect-ratio: 1/1) { body:has(#s-fight:not([hidden])) { overflow: hidden; } body:has(#s-fight:not([hidden])) .stage { padding: 0; } }
